@@ -1,0 +1,22 @@
+# Dependencies
+node_modules/
+
+# Build artifacts
+pnft_gate/target/
+dist/
+
+# IDE
+.vscode/
+.idea/
+
+# OS
+.DS_Store
+Thumbs.db
+
+# Env
+.env
+.env.local
+
+# Logs
+*.log
+

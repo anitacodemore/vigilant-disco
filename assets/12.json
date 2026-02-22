@@ -1,0 +1,42 @@
+{
+  "name": "test no. 13",
+  "symbol": "tst",
+  "description": "a test collection ffor building",
+  "seller_fee_basis_points": 500,
+  "image": "12.png",
+  "external_url": "https://x.com/whaleindamaking",
+  "edition": 12,
+  "artist": "Jenny",
+  "surname": "Wealth",
+  "attributes": [
+    {
+      "trait_type": "background",
+      "value": "blue"
+    },
+    {
+      "trait_type": "eyes",
+      "value": "worried"
+    },
+    {
+      "trait_type": "face",
+      "value": "face"
+    },
+    {
+      "trait_type": "mouth",
+      "value": "sad"
+    }
+  ],
+  "properties": {
+    "files": [
+      {
+        "uri": "12.png",
+        "type": "image/png"
+      }
+    ],
+    "category": "image"
+  },
+  "collection": {
+    "name": "TEST",
+    "family": "TEST"
+  }
+}

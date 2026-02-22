@@ -1,0 +1,158 @@
+{
+  "vip": {
+    "merkleRoot": "f77c36b99220adf1c1e0a83f23d61252f9358a8a07d3ec9f53d28575b3d43b58",
+    "merkleRootBuffer": [
+      247,
+      124,
+      54,
+      185,
+      146,
+      32,
+      173,
+      241,
+      193,
+      224,
+      168,
+      63,
+      35,
+      214,
+      18,
+      82,
+      249,
+      53,
+      138,
+      138,
+      7,
+      211,
+      236,
+      159,
+      83,
+      210,
+      133,
+      117,
+      179,
+      212,
+      59,
+      88
+    ],
+    "addresses": [
+      "ARpM97vaSVGx1LmrzhJpDLcpzxub2HVJLnJcPtkHxhSW",
+      "Hg2b95evhF8mgmZBwSBSeG8tZ1sZy5wbkJXGBAJ6GeCM",
+      "BUjRHo8JagUoujv8RFaPigd721G3GPTBgJidAmL2hNJg",
+      "DvjZEgZbEXBC6bZGHaj5Z49BnfFoNN6iQmMuG1KtYQXT"
+    ],
+    "proofs": {
+      "ARpM97vaSVGx1LmrzhJpDLcpzxub2HVJLnJcPtkHxhSW": [
+        "9d2fba7969092a33ffaf0fee1904fa0a8206ac73784aec45d35e8e48d718b2ea",
+        "8616e8bf0cc7930623e905a989f14d984b06ffe99471383f8af19ce9e0a99338"
+      ],
+      "Hg2b95evhF8mgmZBwSBSeG8tZ1sZy5wbkJXGBAJ6GeCM": [
+        "cb99d23d1e8b2958ac9cc2a0f9db164a882ed506aa9f1628cb9874a046dcd184",
+        "8616e8bf0cc7930623e905a989f14d984b06ffe99471383f8af19ce9e0a99338"
+      ],
+      "BUjRHo8JagUoujv8RFaPigd721G3GPTBgJidAmL2hNJg": [
+        "91cb7753ce923267277b741845659ca7e07d7f8af1b7b6a3d5fd4f60cbc8ab72",
+        "e136f498f4de65ec1dff7e2bbc634394a937a6d162debbd9257516909817d33f"
+      ],
+      "DvjZEgZbEXBC6bZGHaj5Z49BnfFoNN6iQmMuG1KtYQXT": [
+        "b644234aa070d2ebbd4cafb405e574b4d0a25de7fc278b15f71ab7ab0ce0481f",
+        "e136f498f4de65ec1dff7e2bbc634394a937a6d162debbd9257516909817d33f"
+      ]
+    }
+  },
+  "wl": {
+    "merkleRoot": "e136f498f4de65ec1dff7e2bbc634394a937a6d162debbd9257516909817d33f",
+    "merkleRootBuffer": [
+      225,
+      54,
+      244,
+      152,
+      244,
+      222,
+      101,
+      236,
+      29,
+      255,
+      126,
+      43,
+      188,
+      99,
+      67,
+      148,
+      169,
+      55,
+      166,
+      209,
+      98,
+      222,
+      187,
+      217,
+      37,
+      117,
+      22,
+      144,
+      152,
+      23,
+      211,
+      63
+    ],
+    "addresses": [
+      "Hg2b95evhF8mgmZBwSBSeG8tZ1sZy5wbkJXGBAJ6GeCM",
+      "ARpM97vaSVGx1LmrzhJpDLcpzxub2HVJLnJcPtkHxhSW"
+    ],
+    "proofs": {
+      "Hg2b95evhF8mgmZBwSBSeG8tZ1sZy5wbkJXGBAJ6GeCM": [
+        "cb99d23d1e8b2958ac9cc2a0f9db164a882ed506aa9f1628cb9874a046dcd184"
+      ],
+      "ARpM97vaSVGx1LmrzhJpDLcpzxub2HVJLnJcPtkHxhSW": [
+        "9d2fba7969092a33ffaf0fee1904fa0a8206ac73784aec45d35e8e48d718b2ea"
+      ]
+    }
+  },
+  "sale": {
+    "merkleRoot": "a9d8aa70d32e48a07fc8b92851b8fb8b7352c4633808ec5b3b2ad1bf4555fc28",
+    "merkleRootBuffer": [
+      169,
+      216,
+      170,
+      112,
+      211,
+      46,
+      72,
+      160,
+      127,
+      200,
+      185,
+      40,
+      81,
+      184,
+      251,
+      139,
+      115,
+      82,
+      196,
+      99,
+      56,
+      8,
+      236,
+      91,
+      59,
+      42,
+      209,
+      191,
+      69,
+      85,
+      252,
+      40
+    ],
+    "addresses": [
+      "FKBjjvjx8aamvrqoTRmXFUVaARxWk2MUpKs3y7iB1PY8",
+      "FKBjjvjx8aamvrqoTRmXFUVaARxWk2MUpKs3y7iB1PY8"
+    ],
+    "proofs": {
+      "FKBjjvjx8aamvrqoTRmXFUVaARxWk2MUpKs3y7iB1PY8": [
+        "87957b7f0b39acebcbd7c5d246199fff35bf6a6e981aecea3672db24b9215960"
+      ]
+    }
+  }
+}

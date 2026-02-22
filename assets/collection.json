@@ -1,0 +1,28 @@
+{
+  "name": "TEST",
+  "description": "This is My Nft Collection",
+  "image": "",
+  "external_url": "https://x.com/whaleindamaking",
+  "properties": {
+    "category": "image",
+    "files": [
+      {
+        "uri": "",
+        "type": "image/png"
+      }
+    ]
+  },
+  "seller_fee_basis_points": 500,
+  "symbol": "tst",
+  "creators": [
+    {
+      "address": "Cd1RCvp3qJLa1KWkwXNZqvQdN8dauNU4GvSai1yJb6WE",
+      "share": 100,
+      "verified": true
+    }
+  ],
+  "collection": {
+    "name": "TEST",
+    "family": "TEST"
+  }
+}

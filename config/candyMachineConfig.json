@@ -1,0 +1,112 @@
+{
+  "tokenStandard": "pnft",
+  "number": 26,
+  "symbol": "tst",
+  "sellerFeeBasisPoints": 500,
+  "isMutable": true,
+  "isSequential": false,
+  "ruleSet": null,
+  "creators": [
+    {
+      "address": "DvjZEgZbEXBC6bZGHaj5Z49BnfFoNN6iQmMuG1KtYQXT",
+      "share": 100
+    }
+  ],
+  "hiddenSettings": null,
+  "uploadMethod": "bundlr",
+  "awsConfig": null,
+  "nftStorageAuthToken": null,
+  "shdwStorageAccount": null,
+  "pinataConfig": null,
+  "sdriveApiKey": null,
+  "guards": {
+    "default": {},
+    "groups": [
+      {
+        "label": "vip",
+        "guards": {
+          "allowList": {
+            "merkleRoot": "f77c36b99220adf1c1e0a83f23d61252f9358a8a07d3ec9f53d28575b3d43b58"
+          },
+          "startDate": {
+            "date": "2026-02-22T04:21:35.263Z"
+          },
+          "endDate": {
+            "date": "2026-02-22T09:21:35.263Z"
+          },
+          "solPayment": {
+            "value": 0.05,
+            "destination": "DvjZEgZbEXBC6bZGHaj5Z49BnfFoNN6iQmMuG1KtYQXT"
+          },
+          "mintLimit": {
+            "id": 1,
+            "limit": 5
+          }
+        }
+      },
+      {
+        "label": "wl",
+        "guards": {
+          "allowList": {
+            "merkleRoot": "720014730f84a409d7167d1d23dd6a19c66b4c5ed4f673adb066b35caaced219"
+          },
+          "startDate": {
+            "date": "2026-02-22T04:21:35.263Z"
+          },
+          "endDate": {
+            "date": "2026-02-22T09:21:35.263Z"
+          },
+          "solPayment": {
+            "value": 0.075,
+            "destination": "DvjZEgZbEXBC6bZGHaj5Z49BnfFoNN6iQmMuG1KtYQXT"
+          },
+          "mintLimit": {
+            "id": 2,
+            "limit": 5
+          }
+        }
+      },
+      {
+        "label": "sale",
+        "guards": {
+          "allowList": {
+            "merkleRoot": "a9d8aa70d32e48a07fc8b92851b8fb8b7352c4633808ec5b3b2ad1bf4555fc28"
+          },
+          "startDate": {
+            "date": "2026-02-22T04:21:35.263Z"
+          },
+          "endDate": {
+            "date": "2026-02-22T09:21:35.263Z"
+          },
+          "solPayment": {
+            "value": 0.1,
+            "destination": "DvjZEgZbEXBC6bZGHaj5Z49BnfFoNN6iQmMuG1KtYQXT"
+          },
+          "mintLimit": {
+            "id": 3,
+            "limit": 5
+          }
+        }
+      },
+      {
+        "label": "public",
+        "guards": {
+          "startDate": {
+            "date": "2026-02-22T04:21:35.263Z"
+          },
+          "endDate": {
+            "date": "2026-02-22T09:21:35.263Z"
+          },
+          "solPayment": {
+            "value": 0.15,
+            "destination": "DvjZEgZbEXBC6bZGHaj5Z49BnfFoNN6iQmMuG1KtYQXT"
+          },
+          "mintLimit": {
+            "id": 4,
+            "limit": 5
+          }
+        }
+      }
+    ]
+  }
+}
