@@ -1,5 +1,11 @@
 import { Keypair, PublicKey } from "@solana/web3.js";
 import * as fs from "fs";
+import * as path from "path";
+import { fileURLToPath } from "url";
+import { dirname } from "path";
+
+const __filename = fileURLToPath(import.meta.url);
+const __dirname = dirname(__filename);
 import bs58 from "bs58";
 import { createUmi } from '@metaplex-foundation/umi-bundle-defaults';
 import { keypairIdentity, publicKey, createSignerFromKeypair } from '@metaplex-foundation/umi';
@@ -9,10 +15,12 @@ import { fromWeb3JsKeypair } from '@metaplex-foundation/umi-web3js-adapters';
 async function main() {
   const nftMint = new PublicKey("4AcJSuLHWkB6mQUkxgebhm8DE1fpHbXnj9EZ5BB4hpqS"); 
   
-  const fromKeyStr = JSON.parse(fs.readFileSync("/Users/rilso/Desktop/candy-backend/config/temp_receiver.json", "utf-8"));
+  const fromKeyPath = path.resolve(__dirname, "../../config/temp_receiver.json");
+  const fromKeyStr = JSON.parse(fs.readFileSync(fromKeyPath, "utf-8"));
   const fromKeypair = Keypair.fromSecretKey(new Uint8Array(fromKeyStr));
 
-  const toKeyStr = JSON.parse(fs.readFileSync("/Users/rilso/Desktop/candy-backend/walletlist/newwallet2.json", "utf-8"));
+  const toKeyPath = path.resolve(__dirname, "../../walletlist/newwallet2.json");
+  const toKeyStr = JSON.parse(fs.readFileSync(toKeyPath, "utf-8"));
   const toKeypair = Keypair.fromSecretKey(bs58.decode(toKeyStr));
 
   console.log(`Transferring NFT to ${toKeypair.publicKey.toBase58()}...`);

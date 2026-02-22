@@ -2,7 +2,7 @@
 set -e
 
 # === Configuration ===
-KEYPAIR="/Users/rilso/Desktop/candy-backend/config/guideSecret.json"
+KEYPAIR="../config/guideSecret.json"
 PROGRAM_SO="./target/deploy/pnft_gate.so"
 PROGRAM_KEYPAIR="./target/deploy/pnft_gate-keypair.json"
 NETWORK="devnet"
