@@ -1,7 +1,6 @@
 import * as anchor from "@coral-xyz/anchor";
 import { Connection, Keypair, PublicKey, ComputeBudgetProgram } from "@solana/web3.js";
 import { getAssociatedTokenAddress, TOKEN_PROGRAM_ID, ASSOCIATED_TOKEN_PROGRAM_ID } from "@solana/spl-token";
-// Hardcode the Metaplex token metadata program ID since the export is different in some versions
 const METADATA_PROGRAM_ID = new PublicKey("metaqbxxUerdq28cj1RbAWkYQm3ybzjb6a8bt518x1s");
 import fs from "fs";
 import path from "path";
@@ -10,23 +9,17 @@ import { fileURLToPath } from "url";
 const __filename = fileURLToPath(import.meta.url);
 const __dirname = path.dirname(__filename);
 
-// Load buyer keypair (using a different wallet for the buyer to test the flow)
-// Make sure this wallet has devnet SOL to purchase the NFT!
-const KEYPAIR_PATH = path.resolve(__dirname, "../../walletlist/buyer.json"); 
-// Fallback to guideSecret if buyer.json doesn't exist
-const actualKeypairPath = fs.existsSync(KEYPAIR_PATH) ? KEYPAIR_PATH : path.resolve(__dirname, "../../config/guideSecret.json");
-const keypairFile = fs.readFileSync(actualKeypairPath, "utf8");
+// Load buyer keypair
+const KEYPAIR_PATH = path.resolve(__dirname, "../../config/guideSecret.json");
+const keypairFile = fs.readFileSync(KEYPAIR_PATH, "utf8");
 const buyerKeypair = Keypair.fromSecretKey(Buffer.from(JSON.parse(keypairFile)));
 
-const PNFT_GATE_PROGRAM_ID = new PublicKey("DDXcErd2sKwQtRYtyYYnzPWpYQwEqsTVQnWxGLVVwam8");
 const AUCTIONHOUSE_PROGRAM_ID = new PublicKey("ARrGiFxi6EcsLsTBVXxw1D5evXcjyWf2Zy7BezvJE1ct");
-
 const auctionHouseIdlPath = path.resolve(__dirname, "../../pnft_gate/target/idl/auctionhouse.json");
 const auctionHouseIdl = JSON.parse(fs.readFileSync(auctionHouseIdlPath, "utf8"));
 
-// MINT of the listed NFT to buy
-const NFT_MINT = new PublicKey("CNADEH7ucKgZXA6CJEmDH81YfW65EhBSUu3cqew9qpSL");
-// Seller (from mintedNfts.json: #5 owned by temp_receiver)
+// NFT #10
+const NFT_MINT = new PublicKey("AY7nP3fTCKBeEFp8NVda2QNSn3VBd4ZFvuRw9txkixFF");
 const SELLER_PUBKEY = new PublicKey("bF8CjfLX2y8VXRk8ejaCWFRhLycY22PXGoXZ1NvLC7p");
 
 async function main() {
@@ -53,17 +46,6 @@ async function main() {
     AUCTIONHOUSE_PROGRAM_ID
   );
 
-  // pNFT Gate PDAs
-  const [pnftGateConfig] = PublicKey.findProgramAddressSync(
-    [Buffer.from("config_v2")],
-    PNFT_GATE_PROGRAM_ID
-  );
-
-  const [delegatePda] = PublicKey.findProgramAddressSync(
-    [Buffer.from("delegate"), NFT_MINT.toBuffer()],
-    PNFT_GATE_PROGRAM_ID
-  );
-
   // Metaplex PDAs
   const [metadataPda] = PublicKey.findProgramAddressSync(
     [Buffer.from("metadata"), METADATA_PROGRAM_ID.toBuffer(), NFT_MINT.toBuffer()],
@@ -75,11 +57,11 @@ async function main() {
     METADATA_PROGRAM_ID
   );
 
-  // Token Accounts
+  // Token accounts
   const fromToken = await getAssociatedTokenAddress(NFT_MINT, SELLER_PUBKEY);
   const toToken = await getAssociatedTokenAddress(NFT_MINT, buyerKeypair.publicKey);
 
-  // Token Records
+  // Token Record PDAs
   const [fromTokenRecord] = PublicKey.findProgramAddressSync(
     [Buffer.from("metadata"), METADATA_PROGRAM_ID.toBuffer(), NFT_MINT.toBuffer(), Buffer.from("token_record"), fromToken.toBuffer()],
     METADATA_PROGRAM_ID
@@ -111,10 +93,6 @@ async function main() {
         fromTokenRecord: fromTokenRecord,
         toToken: toToken,
         toTokenRecord: toTokenRecord,
-        delegatePda: delegatePda,
-        pnftGateConfig: pnftGateConfig,
-        pnftGateProgram: PNFT_GATE_PROGRAM_ID,
-        auctionHouseProgram: AUCTIONHOUSE_PROGRAM_ID,
         tokenMetadataProgram: METADATA_PROGRAM_ID,
         splTokenProgram: TOKEN_PROGRAM_ID,
         splAtaProgram: ASSOCIATED_TOKEN_PROGRAM_ID,
@@ -124,7 +102,6 @@ async function main() {
       .transaction();
 
     console.log("Transaction built. Adding compute budget...");
-    // Add compute budget instruction for the complex CPI chain (unlock -> transfer -> re-delegate -> lock)
     const computeIx = ComputeBudgetProgram.setComputeUnitLimit({ units: 400_000 });
     txObj.instructions.unshift(computeIx);
 
@@ -138,7 +115,7 @@ async function main() {
 
     console.log(`Successfully bought NFT!`);
     console.log(`The NFT is now UNLOCKED in wallet: ${buyerKeypair.publicKey.toBase58()}`);
-    console.log(`Buyer can freely transfer or list on any marketplace.`);
+    console.log(`TX: https://explorer.solana.com/tx/${sig}?cluster=devnet`);
   } catch (e: any) {
     console.error("Failed to buy NFT.");
     if (e.logs) console.error("Logs:", e.logs);

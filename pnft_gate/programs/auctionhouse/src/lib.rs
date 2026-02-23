@@ -1,5 +1,11 @@
 use anchor_lang::prelude::*;
 use anchor_lang::system_program;
+use anchor_spl::token::TokenAccount;
+use mpl_token_metadata::instructions::{
+    DelegateSaleV1CpiBuilder,
+    RevokeSaleV1CpiBuilder,
+    TransferV1CpiBuilder,
+};
 
 declare_id!("ARrGiFxi6EcsLsTBVXxw1D5evXcjyWf2Zy7BezvJE1ct");
 
@@ -21,15 +27,14 @@ pub mod auctionhouse {
         Ok(())
     }
 
-    /// Seller lists a locked pNFT for sale at a fixed price
-    /// The NFT stays locked in the seller's wallet — no escrow needed
-    pub fn list_nft(
-        ctx: Context<ListNft>,
-        price: u64,
-    ) -> Result<()> {
+    /// Seller lists an unlocked pNFT for sale.
+    /// 1) Verifies the NFT is UNLOCKED (not locked by pnft_gate or anything else)
+    /// 2) Delegates Sale authority to the marketplace PDA
+    /// 3) Creates a Listing PDA
+    pub fn list_nft(ctx: Context<ListNft>, price: u64) -> Result<()> {
         require!(price > 0, AuctionError::InvalidPrice);
 
-        // Verify the seller actually holds this token (amount == 1 for NFTs)
+        // Verify caller owns the token
         let token_account = &ctx.accounts.seller_token;
         require!(token_account.amount == 1, AuctionError::NotTokenOwner);
         require_keys_eq!(
@@ -43,6 +48,36 @@ pub mod auctionhouse {
             AuctionError::NotTokenOwner
         );
 
+        // Verify NFT is UNLOCKED by reading the token record
+        // Token record byte 2 = state: 0=Unlocked, 1=Listed, 2=Locked
+        let token_record_info = &ctx.accounts.token_record;
+        if !token_record_info.data_is_empty() {
+            let data = token_record_info.try_borrow_data()?;
+            // Token record layout: key(1) + bump(1) + state(1) + ...
+            if data.len() > 2 {
+                let state = data[2];
+                require!(state != 2, AuctionError::NftIsLocked); // 2 = Locked
+            }
+        }
+
+        // Delegate Sale authority to the marketplace PDA
+        // This allows the marketplace to transfer the NFT when someone buys
+        DelegateSaleV1CpiBuilder::new(&ctx.accounts.token_metadata_program.to_account_info())
+            .delegate(&ctx.accounts.marketplace_config.to_account_info())
+            .metadata(&ctx.accounts.metadata.to_account_info())
+            .master_edition(Some(&ctx.accounts.master_edition.to_account_info()))
+            .token_record(Some(&ctx.accounts.token_record.to_account_info()))
+            .mint(&ctx.accounts.mint.to_account_info())
+            .token(&ctx.accounts.seller_token.to_account_info())
+            .authority(&ctx.accounts.seller.to_account_info())
+            .payer(&ctx.accounts.seller.to_account_info())
+            .system_program(&ctx.accounts.system_program.to_account_info())
+            .sysvar_instructions(&ctx.accounts.sysvar_instructions.to_account_info())
+            .spl_token_program(Some(&ctx.accounts.spl_token_program.to_account_info()))
+            .amount(1)
+            .invoke()?;
+
+        // Create listing
         let listing = &mut ctx.accounts.listing;
         listing.seller = ctx.accounts.seller.key();
         listing.mint = ctx.accounts.mint.key();
@@ -60,14 +95,15 @@ pub mod auctionhouse {
         Ok(())
     }
 
-    /// Buyer purchases a listed pNFT
-    /// Flow: pay SOL (seller + treasury fee) → CPI pnft_gate::auction_transfer
+    /// Buyer purchases a listed pNFT.
+    /// 1) Transfer SOL (seller + treasury fee)
+    /// 2) Transfer pNFT via marketplace Sale delegate
     pub fn buy_nft(ctx: Context<BuyNft>) -> Result<()> {
         let listing = &ctx.accounts.listing;
         let price = listing.price;
         let fee_bps = ctx.accounts.marketplace_config.fee_basis_points as u64;
 
-        // Calculate fee: price * fee_bps / 10_000
+        // Calculate fee
         let fee = price
             .checked_mul(fee_bps)
             .ok_or(AuctionError::Overflow)?
@@ -77,7 +113,7 @@ pub mod auctionhouse {
             .checked_sub(fee)
             .ok_or(AuctionError::Overflow)?;
 
-        // 1) Transfer SOL: buyer → seller
+        // 1) SOL: buyer -> seller
         system_program::transfer(
             CpiContext::new(
                 ctx.accounts.system_program.to_account_info(),
@@ -89,7 +125,7 @@ pub mod auctionhouse {
             seller_amount,
         )?;
 
-        // 2) Transfer SOL: buyer → treasury (marketplace fee)
+        // 2) SOL: buyer -> treasury (fee)
         if fee > 0 {
             system_program::transfer(
                 CpiContext::new(
@@ -103,43 +139,30 @@ pub mod auctionhouse {
             )?;
         }
 
-        // 3) CPI → pnft_gate::auction_transfer
-        //    This atomically: unlock → transfer → re-delegate + lock
+        // 3) Transfer pNFT: seller -> buyer using marketplace Sale delegate
         let marketplace_bump = ctx.accounts.marketplace_config.bump;
         let signer_seeds: &[&[&[u8]]] = &[&[
             b"marketplace_config",
             &[marketplace_bump],
         ]];
 
-        let cpi_accounts = pnft_gate::cpi::accounts::AuctionTransfer {
-            config: ctx.accounts.pnft_gate_config.to_account_info(),
-            auction_house_program: ctx.accounts.auction_house_program.to_account_info(),
-            auction_house_signer: ctx.accounts.marketplace_config.to_account_info(),
-            seller: ctx.accounts.seller.to_account_info(),
-            buyer: ctx.accounts.buyer.to_account_info(),
-            payer: ctx.accounts.buyer.to_account_info(),
-            mint: ctx.accounts.mint.to_account_info(),
-            metadata: ctx.accounts.metadata.to_account_info(),
-            master_edition: ctx.accounts.master_edition.to_account_info(),
-            from_token: ctx.accounts.from_token.to_account_info(),
-            from_token_record: ctx.accounts.from_token_record.to_account_info(),
-            to_token: ctx.accounts.to_token.to_account_info(),
-            to_token_record: ctx.accounts.to_token_record.to_account_info(),
-            delegate_pda: ctx.accounts.delegate_pda.to_account_info(),
-            token_metadata_program: ctx.accounts.token_metadata_program.to_account_info(),
-            spl_token_program: ctx.accounts.spl_token_program.to_account_info(),
-            spl_ata_program: ctx.accounts.spl_ata_program.to_account_info(),
-            system_program: ctx.accounts.system_program.to_account_info(),
-            sysvar_instructions: ctx.accounts.sysvar_instructions.to_account_info(),
-        };
-
-        let cpi_ctx = CpiContext::new_with_signer(
-            ctx.accounts.pnft_gate_program.to_account_info(),
-            cpi_accounts,
-            signer_seeds,
-        );
-
-        pnft_gate::cpi::auction_transfer(cpi_ctx)?;
+        TransferV1CpiBuilder::new(&ctx.accounts.token_metadata_program.to_account_info())
+            .authority(&ctx.accounts.marketplace_config.to_account_info())
+            .token_owner(&ctx.accounts.seller.to_account_info())
+            .token(&ctx.accounts.from_token.to_account_info())
+            .destination_owner(&ctx.accounts.buyer.to_account_info())
+            .destination_token(&ctx.accounts.to_token.to_account_info())
+            .destination_token_record(Some(&ctx.accounts.to_token_record.to_account_info()))
+            .mint(&ctx.accounts.mint.to_account_info())
+            .metadata(&ctx.accounts.metadata.to_account_info())
+            .edition(Some(&ctx.accounts.master_edition.to_account_info()))
+            .token_record(Some(&ctx.accounts.from_token_record.to_account_info()))
+            .payer(&ctx.accounts.buyer.to_account_info())
+            .system_program(&ctx.accounts.system_program.to_account_info())
+            .sysvar_instructions(&ctx.accounts.sysvar_instructions.to_account_info())
+            .spl_token_program(&ctx.accounts.spl_token_program.to_account_info())
+            .spl_ata_program(&ctx.accounts.spl_ata_program.to_account_info())
+            .invoke_signed(signer_seeds)?;
 
         msg!(
             "Sold pNFT {} for {} lamports (fee: {} lamports)",
@@ -151,14 +174,31 @@ pub mod auctionhouse {
         Ok(())
     }
 
-    /// Seller cancels their listing and gets rent back
+    /// Seller cancels their listing.
+    /// 1) Revoke Sale delegate from marketplace PDA
+    /// 2) Close listing PDA (rent returned)
     pub fn cancel_listing(ctx: Context<CancelListing>) -> Result<()> {
+        // Revoke Sale delegate from marketplace PDA
+        RevokeSaleV1CpiBuilder::new(&ctx.accounts.token_metadata_program.to_account_info())
+            .delegate(&ctx.accounts.marketplace_config.to_account_info())
+            .metadata(&ctx.accounts.metadata.to_account_info())
+            .master_edition(Some(&ctx.accounts.master_edition.to_account_info()))
+            .token_record(Some(&ctx.accounts.token_record.to_account_info()))
+            .mint(&ctx.accounts.mint.to_account_info())
+            .token(&ctx.accounts.seller_token.to_account_info())
+            .authority(&ctx.accounts.seller.to_account_info())
+            .payer(&ctx.accounts.seller.to_account_info())
+            .system_program(&ctx.accounts.system_program.to_account_info())
+            .sysvar_instructions(&ctx.accounts.sysvar_instructions.to_account_info())
+            .spl_token_program(Some(&ctx.accounts.spl_token_program.to_account_info()))
+            .invoke()?;
+
         msg!(
             "Cancelled listing for pNFT {} by {}",
             ctx.accounts.listing.mint,
             ctx.accounts.listing.seller
         );
-        // Listing account is closed via the `close` constraint
+        // Listing account closed via `close` constraint
         Ok(())
     }
 }
@@ -220,10 +260,22 @@ pub struct ListNft<'info> {
 
     /// Seller's token account — proves ownership
     #[account(
+        mut,
         associated_token::mint = mint,
         associated_token::authority = seller,
     )]
-    pub seller_token: Account<'info, anchor_spl::token::TokenAccount>,
+    pub seller_token: Account<'info, TokenAccount>,
+
+    /// CHECK: Metadata PDA
+    #[account(mut)]
+    pub metadata: UncheckedAccount<'info>,
+
+    /// CHECK: Master Edition PDA
+    pub master_edition: UncheckedAccount<'info>,
+
+    /// CHECK: Token Record PDA (used to check lock state + delegate)
+    #[account(mut)]
+    pub token_record: UncheckedAccount<'info>,
 
     #[account(
         init,
@@ -234,7 +286,18 @@ pub struct ListNft<'info> {
     )]
     pub listing: Account<'info, Listing>,
 
+    pub marketplace_config: Account<'info, MarketplaceConfig>,
+
+    /// CHECK: Token Metadata program
+    pub token_metadata_program: UncheckedAccount<'info>,
+
+    /// CHECK: SPL Token program
+    pub spl_token_program: UncheckedAccount<'info>,
+
     pub system_program: Program<'info, System>,
+
+    /// CHECK: Sysvar Instructions
+    pub sysvar_instructions: UncheckedAccount<'info>,
 }
 
 #[derive(Accounts)]
@@ -252,22 +315,22 @@ pub struct BuyNft<'info> {
     )]
     pub listing: Account<'info, Listing>,
 
-    /// Buyer pays SOL and signs for re-delegation
+    /// Buyer pays SOL and signs
     #[account(mut)]
     pub buyer: Signer<'info>,
 
-    /// CHECK: Seller receives SOL payment. Validated via listing.seller.
+    /// CHECK: Seller receives SOL payment
     #[account(mut)]
     pub seller: UncheckedAccount<'info>,
 
-    /// CHECK: Treasury wallet for marketplace fees. Validated via marketplace_config.treasury.
+    /// CHECK: Treasury wallet for marketplace fees
     #[account(
         mut,
         constraint = treasury.key() == marketplace_config.treasury @ AuctionError::InvalidTreasury
     )]
     pub treasury: UncheckedAccount<'info>,
 
-    /// CHECK: NFT mint — validated via listing.mint
+    /// CHECK: NFT mint
     pub mint: UncheckedAccount<'info>,
 
     /// CHECK: Metadata PDA
@@ -293,18 +356,6 @@ pub struct BuyNft<'info> {
     #[account(mut)]
     pub to_token_record: UncheckedAccount<'info>,
 
-    /// CHECK: pnft_gate delegate PDA
-    pub delegate_pda: UncheckedAccount<'info>,
-
-    /// CHECK: pnft_gate Config PDA
-    pub pnft_gate_config: UncheckedAccount<'info>,
-
-    /// CHECK: The pnft_gate program for CPI
-    pub pnft_gate_program: UncheckedAccount<'info>,
-
-    /// CHECK: This auction house program's own ID (passed to pnft_gate for verification)
-    pub auction_house_program: UncheckedAccount<'info>,
-
     /// CHECK: Token Metadata program
     pub token_metadata_program: UncheckedAccount<'info>,
 
@@ -328,6 +379,21 @@ pub struct CancelListing<'info> {
     /// CHECK: Mint of the listed NFT
     pub mint: UncheckedAccount<'info>,
 
+    /// CHECK: Seller's token account
+    #[account(mut)]
+    pub seller_token: UncheckedAccount<'info>,
+
+    /// CHECK: Metadata PDA
+    #[account(mut)]
+    pub metadata: UncheckedAccount<'info>,
+
+    /// CHECK: Master Edition PDA
+    pub master_edition: UncheckedAccount<'info>,
+
+    /// CHECK: Token Record PDA
+    #[account(mut)]
+    pub token_record: UncheckedAccount<'info>,
+
     #[account(
         mut,
         close = seller,
@@ -337,7 +403,18 @@ pub struct CancelListing<'info> {
     )]
     pub listing: Account<'info, Listing>,
 
+    pub marketplace_config: Account<'info, MarketplaceConfig>,
+
+    /// CHECK: Token Metadata program
+    pub token_metadata_program: UncheckedAccount<'info>,
+
+    /// CHECK: SPL Token program
+    pub spl_token_program: UncheckedAccount<'info>,
+
     pub system_program: Program<'info, System>,
+
+    /// CHECK: Sysvar Instructions
+    pub sysvar_instructions: UncheckedAccount<'info>,
 }
 
 /* ---------------- Errors ---------------- */
@@ -358,4 +435,6 @@ pub enum AuctionError {
     NotListingSeller,
     #[msg("Invalid treasury account")]
     InvalidTreasury,
+    #[msg("NFT is locked -- unlock it before listing")]
+    NftIsLocked,
 }

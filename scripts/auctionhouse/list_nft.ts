@@ -1,15 +1,17 @@
 import * as anchor from "@coral-xyz/anchor";
 import { Connection, Keypair, PublicKey } from "@solana/web3.js";
-import { BN } from "bn.js";
-import { getAssociatedTokenAddress } from "@solana/spl-token";
+import { getAssociatedTokenAddress, TOKEN_PROGRAM_ID } from "@solana/spl-token";
 import fs from "fs";
 import path from "path";
 import { fileURLToPath } from "url";
+import BN from "bn.js";
 
 const __filename = fileURLToPath(import.meta.url);
 const __dirname = path.dirname(__filename);
 
-// Load seller keypair (must be a wallet that actually owns a locked pNFT)
+const METADATA_PROGRAM_ID = new PublicKey("metaqbxxUerdq28cj1RbAWkYQm3ybzjb6a8bt518x1s");
+
+// Load seller keypair (must be a wallet that owns an UNLOCKED pNFT)
 const KEYPAIR_PATH = path.resolve(__dirname, "../../config/temp_receiver.json");
 const keypairFile = fs.readFileSync(KEYPAIR_PATH, "utf8");
 const sellerKeypair = Keypair.fromSecretKey(Buffer.from(JSON.parse(keypairFile)));
@@ -18,10 +20,9 @@ const AUCTIONHOUSE_PROGRAM_ID = new PublicKey("ARrGiFxi6EcsLsTBVXxw1D5evXcjyWf2Z
 const auctionHouseIdlPath = path.resolve(__dirname, "../../pnft_gate/target/idl/auctionhouse.json");
 const auctionHouseIdl = JSON.parse(fs.readFileSync(auctionHouseIdlPath, "utf8"));
 
-// MINT of the locked NFT to list
-// From mintedNfts.json: #19 owned by bF8CjfLX2y8VXRk8ejaCWFRhLycY22PXGoXZ1NvLC7p
-const NFT_MINT = new PublicKey("CNADEH7ucKgZXA6CJEmDH81YfW65EhBSUu3cqew9qpSL");
-const LIST_PRICE_SOL = 0.5; // List for 0.5 SOL
+// NFT #10 owned by temp_receiver
+const NFT_MINT = new PublicKey("AY7nP3fTCKBeEFp8NVda2QNSn3VBd4ZFvuRw9txkixFF");
+const LIST_PRICE_SOL = 0.5;
 
 async function main() {
   const connection = new Connection("https://api.devnet.solana.com", "confirmed");
@@ -36,14 +37,39 @@ async function main() {
 
   console.log(`\n--- Listing NFT ${NFT_MINT.toBase58()} ---\n`);
 
+  const priceLamports = new BN(LIST_PRICE_SOL * anchor.web3.LAMPORTS_PER_SOL);
+
+  // Seller's ATA
   const sellerToken = await getAssociatedTokenAddress(NFT_MINT, sellerKeypair.publicKey);
 
+  // Metaplex PDAs
+  const [metadataPda] = PublicKey.findProgramAddressSync(
+    [Buffer.from("metadata"), METADATA_PROGRAM_ID.toBuffer(), NFT_MINT.toBuffer()],
+    METADATA_PROGRAM_ID
+  );
+
+  const [masterEditionPda] = PublicKey.findProgramAddressSync(
+    [Buffer.from("metadata"), METADATA_PROGRAM_ID.toBuffer(), NFT_MINT.toBuffer(), Buffer.from("edition")],
+    METADATA_PROGRAM_ID
+  );
+
+  // Token Record PDA
+  const [tokenRecord] = PublicKey.findProgramAddressSync(
+    [Buffer.from("metadata"), METADATA_PROGRAM_ID.toBuffer(), NFT_MINT.toBuffer(), Buffer.from("token_record"), sellerToken.toBuffer()],
+    METADATA_PROGRAM_ID
+  );
+
+  // Listing PDA
   const [listingPda] = PublicKey.findProgramAddressSync(
     [Buffer.from("listing"), NFT_MINT.toBuffer()],
     AUCTIONHOUSE_PROGRAM_ID
   );
 
-  const priceLamports = new BN(LIST_PRICE_SOL * anchor.web3.LAMPORTS_PER_SOL);
+  // Marketplace config PDA
+  const [marketplaceConfig] = PublicKey.findProgramAddressSync(
+    [Buffer.from("marketplace_config")],
+    AUCTIONHOUSE_PROGRAM_ID
+  );
 
   try {
     const tx = await auctionHouseProgram.methods
@@ -52,11 +78,18 @@ async function main() {
         seller: sellerKeypair.publicKey,
         mint: NFT_MINT,
         sellerToken: sellerToken,
+        metadata: metadataPda,
+        masterEdition: masterEditionPda,
+        tokenRecord: tokenRecord,
         listing: listingPda,
+        marketplaceConfig: marketplaceConfig,
+        tokenMetadataProgram: METADATA_PROGRAM_ID,
+        splTokenProgram: TOKEN_PROGRAM_ID,
         systemProgram: anchor.web3.SystemProgram.programId,
+        sysvarInstructions: anchor.web3.SYSVAR_INSTRUCTIONS_PUBKEY,
       })
       .rpc();
-    
+
     console.log(`Successfully listed NFT for ${LIST_PRICE_SOL} SOL!`);
     console.log(`Listing PDA: ${listingPda.toBase58()}`);
     console.log(`TX: https://explorer.solana.com/tx/${tx}?cluster=devnet`);

@@ -433,7 +433,6 @@ dependencies = [
  "blake3",
  "indexmap",
  "mpl-token-metadata",
- "pnft_gate",
 ]
 
 [[package]]
