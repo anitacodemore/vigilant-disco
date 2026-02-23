@@ -153,8 +153,15 @@ import secret from '../config/guideSecret.json' with { type: 'json' };
       const collectionData = JSON.parse(readFileSync(collectionPath, "utf-8"));
       
       // Update collection image URI
-      if (collectionData.image && uploadedUris["collection.png"]) {
+      if (uploadedUris["collection.png"]) {
         collectionData.image = uploadedUris["collection.png"];
+        // Also update properties.files URIs
+        if (collectionData.properties?.files) {
+          collectionData.properties.files = collectionData.properties.files.map((file: any) => ({
+            ...file,
+            uri: uploadedUris["collection.png"],
+          }));
+        }
       }
       
       console.log("\nUploading collection.json...");
