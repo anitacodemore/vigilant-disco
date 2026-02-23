@@ -9,8 +9,8 @@ import { publicKey, transactionBuilder, some, createSignerFromKeypair } from "@m
 import { setComputeUnitLimit } from "@metaplex-foundation/mpl-toolbox";
 
 // Candy Machine config from environment overrides
-const CANDY_MACHINE_ID = publicKey(process.env.NEXT_PUBLIC_CANDY_MACHINE_ID || "");
-const COLLECTION_MINT = publicKey(process.env.NEXT_PUBLIC_COLLECTION_MINT || "");
+const CANDY_MACHINE_ID = publicKey(process.env.NEXT_PUBLIC_CANDY_MACHINE_ID || "FPXXC2U9Usbnn1RVzypnTu1RGNFoxk24SsosyUxLTmKw");
+const COLLECTION_MINT = publicKey(process.env.NEXT_PUBLIC_COLLECTION_MINT || "AboqEttcZadJZk98yZdbcing5DgXT3yN6oJn8HuqqHGZ");
 
 export function MintSection() {
   const wallet = useWallet();
