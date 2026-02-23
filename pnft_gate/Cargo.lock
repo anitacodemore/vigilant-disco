@@ -425,6 +425,18 @@ dependencies = [
 ]
 
 [[package]]
+name = "auctionhouse"
+version = "0.1.0"
+dependencies = [
+ "anchor-lang",
+ "anchor-spl",
+ "blake3",
+ "indexmap",
+ "mpl-token-metadata",
+ "pnft_gate",
+]
+
+[[package]]
 name = "autocfg"
 version = "1.5.0"
 source = "registry+https://github.com/rust-lang/crates.io-index"

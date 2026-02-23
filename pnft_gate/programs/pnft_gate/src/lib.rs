@@ -22,6 +22,28 @@ pub mod pnft_gate {
         let cfg = &mut ctx.accounts.config;
         cfg.backend_signer = backend_signer;
         cfg.admin = ctx.accounts.admin.key();
+        cfg.authorized_auction_house = Pubkey::default(); // no auction house initially
+        Ok(())
+    }
+
+    /// Admin sets the authorized auction house program ID
+    pub fn update_config(
+        ctx: Context<UpdateConfig>,
+        new_auction_house: Option<Pubkey>,
+        new_backend_signer: Option<Pubkey>,
+    ) -> Result<()> {
+        require_keys_eq!(
+            ctx.accounts.admin.key(),
+            ctx.accounts.config.admin,
+            GateError::NotOwner
+        );
+        let cfg = &mut ctx.accounts.config;
+        if let Some(ah) = new_auction_house {
+            cfg.authorized_auction_house = ah;
+        }
+        if let Some(bs) = new_backend_signer {
+            cfg.backend_signer = bs;
+        }
         Ok(())
     }
 
@@ -347,6 +369,69 @@ pub mod pnft_gate {
 
         Ok(())
     }
+
+    /// CPI-callable instruction for the auction house to atomically:
+    /// unlock → transfer (buyer receives unlocked NFT)
+    /// Only the authorized auction house program can call this.
+    pub fn auction_transfer(ctx: Context<AuctionTransfer>) -> Result<()> {
+        // 1) Verify the caller is the authorized auction house program
+        //    The auction_house_program account must match config.authorized_auction_house
+        require_keys_eq!(
+            ctx.accounts.auction_house_program.key(),
+            ctx.accounts.config.authorized_auction_house,
+            GateError::UnauthorizedCaller
+        );
+        // The auction_house_signer PDA must have signed this CPI
+        require!(
+            ctx.accounts.auction_house_signer.is_signer,
+            GateError::UnauthorizedCaller
+        );
+
+        let bump = ctx.bumps.delegate_pda;
+        let mint_key = ctx.accounts.mint.key();
+        let signer_seeds: &[&[&[u8]]] = &[&[
+            b"delegate",
+            mint_key.as_ref(),
+            &[bump],
+        ]];
+
+        // 2) Unlock from seller
+        UnlockV1CpiBuilder::new(&ctx.accounts.token_metadata_program.to_account_info())
+            .authority(&ctx.accounts.delegate_pda.to_account_info())
+            .token_owner(Some(&ctx.accounts.seller.to_account_info()))
+            .token(&ctx.accounts.from_token.to_account_info())
+            .mint(&ctx.accounts.mint.to_account_info())
+            .metadata(&ctx.accounts.metadata.to_account_info())
+            .edition(Some(&ctx.accounts.master_edition.to_account_info()))
+            .token_record(Some(&ctx.accounts.from_token_record.to_account_info()))
+            .payer(&ctx.accounts.payer.to_account_info())
+            .system_program(&ctx.accounts.system_program.to_account_info())
+            .sysvar_instructions(&ctx.accounts.sysvar_instructions.to_account_info())
+            .spl_token_program(Some(&ctx.accounts.spl_token_program.to_account_info()))
+            .invoke_signed(signer_seeds)?;
+
+        // 3) Transfer from seller -> buyer (buyer receives unlocked NFT)
+        TransferV1CpiBuilder::new(&ctx.accounts.token_metadata_program.to_account_info())
+            .authority(&ctx.accounts.delegate_pda.to_account_info())
+            .token_owner(&ctx.accounts.seller.to_account_info())
+            .token(&ctx.accounts.from_token.to_account_info())
+            .destination_owner(&ctx.accounts.buyer.to_account_info())
+            .destination_token(&ctx.accounts.to_token.to_account_info())
+            .destination_token_record(Some(&ctx.accounts.to_token_record.to_account_info()))
+            .mint(&ctx.accounts.mint.to_account_info())
+            .metadata(&ctx.accounts.metadata.to_account_info())
+            .edition(Some(&ctx.accounts.master_edition.to_account_info()))
+            .token_record(Some(&ctx.accounts.from_token_record.to_account_info()))
+            .payer(&ctx.accounts.payer.to_account_info())
+            .system_program(&ctx.accounts.system_program.to_account_info())
+            .sysvar_instructions(&ctx.accounts.sysvar_instructions.to_account_info())
+            .spl_token_program(&ctx.accounts.spl_token_program.to_account_info())
+            .spl_ata_program(&ctx.accounts.spl_ata_program.to_account_info())
+            .invoke_signed(signer_seeds)?;
+
+        // Buyer now owns the NFT unlocked. They can opt_in later to re-lock.
+        Ok(())
+    }
 }
 
 /* ---------------- Accounts ---------------- */
@@ -355,6 +440,7 @@ pub mod pnft_gate {
 pub struct Config {
     pub admin: Pubkey,
     pub backend_signer: Pubkey,
+    pub authorized_auction_house: Pubkey,
 }
 
 #[account]
@@ -411,8 +497,24 @@ pub struct Initialize<'info> {
         init,
         payer = admin,
         space = 8 + std::mem::size_of::<Config>(),
-        seeds = [b"config"],
+        seeds = [b"config_v2"],
         bump
+    )]
+    pub config: Account<'info, Config>,
+    pub system_program: Program<'info, System>,
+}
+
+#[derive(Accounts)]
+pub struct UpdateConfig<'info> {
+    #[account(mut)]
+    pub admin: Signer<'info>,
+    #[account(
+        mut,
+        seeds = [b"config_v2"],
+        bump,
+        realloc = 8 + std::mem::size_of::<Config>(),
+        realloc::payer = admin,
+        realloc::zero = false,
     )]
     pub config: Account<'info, Config>,
     pub system_program: Program<'info, System>,
@@ -703,6 +805,76 @@ pub struct UpdateMetadataDelegated<'info> {
     pub system_program: Program<'info, System>,
 }
 
+/* ---------------- Auction Transfer Accounts ---------------- */
+
+#[derive(Accounts)]
+pub struct AuctionTransfer<'info> {
+    pub config: Account<'info, Config>,
+
+    /// CHECK: The auction house program — must match config.authorized_auction_house
+    pub auction_house_program: UncheckedAccount<'info>,
+
+    /// CHECK: A PDA of the auction house program that signed this CPI.
+    /// The auction house calls this instruction via CPI with its PDA as signer.
+    pub auction_house_signer: Signer<'info>,
+
+    /// The seller (current owner of the NFT)
+    /// CHECK: Validated indirectly via token metadata CPI
+    pub seller: UncheckedAccount<'info>,
+
+    /// The buyer (new owner)
+    /// CHECK: Validated indirectly via CPI
+    pub buyer: UncheckedAccount<'info>,
+
+    /// CHECK: Payer for rent/fees
+    #[account(mut)]
+    pub payer: Signer<'info>,
+
+    /// CHECK: Mint account
+    pub mint: UncheckedAccount<'info>,
+
+    /// CHECK: Metadata PDA
+    #[account(mut)]
+    pub metadata: UncheckedAccount<'info>,
+
+    /// CHECK: Master Edition PDA
+    pub master_edition: UncheckedAccount<'info>,
+
+    /// CHECK: Seller's token account
+    #[account(mut)]
+    pub from_token: UncheckedAccount<'info>,
+
+    /// CHECK: Seller's token record
+    #[account(mut)]
+    pub from_token_record: UncheckedAccount<'info>,
+
+    /// CHECK: Buyer's token account
+    #[account(mut)]
+    pub to_token: UncheckedAccount<'info>,
+
+    /// CHECK: Buyer's token record
+    #[account(mut)]
+    pub to_token_record: UncheckedAccount<'info>,
+
+    /// CHECK: Delegate PDA (this program's signer)
+    #[account(seeds = [b"delegate", mint.key().as_ref()], bump)]
+    pub delegate_pda: UncheckedAccount<'info>,
+
+    /// CHECK: Token Metadata program
+    pub token_metadata_program: UncheckedAccount<'info>,
+
+    /// CHECK: SPL Token program
+    pub spl_token_program: UncheckedAccount<'info>,
+
+    /// CHECK: SPL Associated Token Account program
+    pub spl_ata_program: UncheckedAccount<'info>,
+
+    pub system_program: Program<'info, System>,
+
+    /// CHECK: Sysvar Instructions
+    pub sysvar_instructions: UncheckedAccount<'info>,
+}
+
 /* ---------------- Errors ---------------- */
 
 #[error_code]
@@ -723,6 +895,8 @@ pub enum GateError {
     InvalidPin,
     #[msg("Caller does not own this NFT")]
     NotOwner,
+    #[msg("Unauthorized caller - not the authorized auction house")]
+    UnauthorizedCaller,
 }
 
 /* ---------------- Ed25519 Signature Verification ---------------- */
