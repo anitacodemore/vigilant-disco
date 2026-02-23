@@ -16,6 +16,14 @@ npm install
 
 ## Workflow (from scratch)
 
+### 0. Upload Assets
+
+```bash
+npx tsx utils/upload.ts
+```
+
+Uploads images and JSON metadata files to decentralized storage (e.g. irys or NFT.storage) to prepare Candy Machine assets.
+
 ### 1. Create Collection
 
 ```bash
