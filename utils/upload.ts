@@ -84,7 +84,9 @@ import secret from '../config/guideSecret.json' with { type: 'json' };
       });
 
       try {
-        const uris = await umi.uploader.upload(genericFiles);
+        const uris = await Promise.all(
+          genericFiles.map(file => umi.uploader.upload([file]).then(res => res[0]))
+        );
         batch.forEach((imageFile, index) => {
           const uri = uris[index];
           if (uri) {
@@ -133,7 +135,9 @@ import secret from '../config/guideSecret.json' with { type: 'json' };
       });
 
       try {
-        const uris = await umi.uploader.upload(genericFiles);
+        const uris = await Promise.all(
+          genericFiles.map(file => umi.uploader.upload([file]).then(res => res[0]))
+        );
         batch.forEach((jsonFile, index) => {
           const uri = uris[index];
           if (uri) {
