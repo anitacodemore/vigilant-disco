@@ -7,7 +7,7 @@ import { fetchAllListings, Listing } from "@/lib/fetchers";
 import ListModal from "@/components/ListModal";
 import UnlockModal from "@/components/UnlockModal";
 import Link from "next/link";
-import { RefreshCw, Wallet, Tag, Image as ImageIcon, Lock, Unlock, ShieldCheck } from "lucide-react";
+import { RefreshCw, Wallet, Tag, Image as ImageIcon, Lock, Unlock, ShieldCheck, XCircle } from "lucide-react";
 
 export default function MyNftsPage() {
   const { publicKey } = useWallet();
@@ -141,12 +141,21 @@ export default function MyNftsPage() {
                   </h3>
 
                   {listed ? (
-                    <Link
-                      href={`/nft/${nft.mint}`}
-                      className="block w-full text-center py-2 rounded-xl bg-white/[0.06] text-white/50 text-sm hover:bg-white/[0.1] transition-colors"
-                    >
-                      View Listing
-                    </Link>
+                    <div className="flex items-center gap-2">
+                      <Link
+                        href={`/nft/${nft.mint}`}
+                        className="flex-1 block text-center py-2 rounded-xl bg-white/[0.06] text-white/50 text-sm hover:bg-white/[0.1] transition-colors"
+                      >
+                        View
+                      </Link>
+                      <button
+                        onClick={() => setListTarget(nft)}
+                        className="flex-1 py-2 rounded-xl bg-red-500/10 text-red-400 text-sm font-semibold hover:bg-red-500/20 transition-all flex items-center justify-center gap-1.5"
+                      >
+                        <XCircle className="w-3.5 h-3.5" />
+                        Cancel
+                      </button>
+                    </div>
                   ) : locked ? (
                     <button
                       onClick={() => setUnlockTarget(nft)}
@@ -177,6 +186,7 @@ export default function MyNftsPage() {
           mint={listTarget.mint}
           name={listTarget.name}
           image={listTarget.image}
+          isListed={isListed(listTarget.mint)}
           onClose={() => setListTarget(null)}
           onSuccess={loadData}
         />
