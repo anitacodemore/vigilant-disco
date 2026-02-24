@@ -1,0 +1,1017 @@
+{
+  "address": "DDXcErd2sKwQtRYtyYYnzPWpYQwEqsTVQnWxGLVVwam8",
+  "metadata": {
+    "name": "pnft_gate",
+    "version": "0.1.0",
+    "spec": "0.1.0",
+    "description": "Created with Anchor"
+  },
+  "instructions": [
+    {
+      "name": "admin_transfer",
+      "docs": [
+        "Admin forced transfer (bypasses PIN and permit requirements)",
+        "Used for recovery of lost/stolen locked NFTs"
+      ],
+      "discriminator": [
+        196,
+        77,
+        244,
+        188,
+        16,
+        7,
+        192,
+        73
+      ],
+      "accounts": [
+        {
+          "name": "config"
+        },
+        {
+          "name": "admin",
+          "writable": true,
+          "signer": true
+        },
+        {
+          "name": "from_owner"
+        },
+        {
+          "name": "mint"
+        },
+        {
+          "name": "metadata",
+          "writable": true
+        },
+        {
+          "name": "master_edition"
+        },
+        {
+          "name": "from_token",
+          "writable": true
+        },
+        {
+          "name": "from_token_record",
+          "writable": true
+        },
+        {
+          "name": "to_owner"
+        },
+        {
+          "name": "to_token",
+          "writable": true
+        },
+        {
+          "name": "to_token_record",
+          "writable": true
+        },
+        {
+          "name": "delegate_pda",
+          "pda": {
+            "seeds": [
+              {
+                "kind": "const",
+                "value": [
+                  100,
+                  101,
+                  108,
+                  101,
+                  103,
+                  97,
+                  116,
+                  101
+                ]
+              },
+              {
+                "kind": "account",
+                "path": "mint"
+              }
+            ]
+          }
+        },
+        {
+          "name": "token_metadata_program"
+        },
+        {
+          "name": "spl_token_program"
+        },
+        {
+          "name": "spl_ata_program"
+        },
+        {
+          "name": "system_program",
+          "address": "11111111111111111111111111111111"
+        },
+        {
+          "name": "sysvar_instructions"
+        }
+      ],
+      "args": []
+    },
+    {
+      "name": "initialize",
+      "docs": [
+        "Initialize the program config with admin and backend signer"
+      ],
+      "discriminator": [
+        175,
+        175,
+        109,
+        31,
+        13,
+        152,
+        155,
+        237
+      ],
+      "accounts": [
+        {
+          "name": "admin",
+          "writable": true,
+          "signer": true
+        },
+        {
+          "name": "config",
+          "writable": true,
+          "pda": {
+            "seeds": [
+              {
+                "kind": "const",
+                "value": [
+                  99,
+                  111,
+                  110,
+                  102,
+                  105,
+                  103,
+                  95,
+                  118,
+                  50
+                ]
+              }
+            ]
+          }
+        },
+        {
+          "name": "system_program",
+          "address": "11111111111111111111111111111111"
+        }
+      ],
+      "args": [
+        {
+          "name": "backend_signer",
+          "type": "pubkey"
+        }
+      ]
+    },
+    {
+      "name": "opt_in",
+      "docs": [
+        "User opts in: delegate locked transfer + lock the pNFT",
+        "After this, the NFT cannot be transferred without going through this program"
+      ],
+      "discriminator": [
+        80,
+        60,
+        147,
+        52,
+        129,
+        219,
+        85,
+        82
+      ],
+      "accounts": [
+        {
+          "name": "owner",
+          "writable": true,
+          "signer": true
+        },
+        {
+          "name": "mint",
+          "docs": [
+            "this is a valid mint and matches the metadata/edition PDAs."
+          ]
+        },
+        {
+          "name": "token",
+          "writable": true
+        },
+        {
+          "name": "metadata",
+          "writable": true
+        },
+        {
+          "name": "master_edition"
+        },
+        {
+          "name": "token_record",
+          "writable": true
+        },
+        {
+          "name": "delegate_record",
+          "writable": true
+        },
+        {
+          "name": "delegate_pda",
+          "pda": {
+            "seeds": [
+              {
+                "kind": "const",
+                "value": [
+                  100,
+                  101,
+                  108,
+                  101,
+                  103,
+                  97,
+                  116,
+                  101
+                ]
+              },
+              {
+                "kind": "account",
+                "path": "mint"
+              }
+            ]
+          }
+        },
+        {
+          "name": "token_metadata_program"
+        },
+        {
+          "name": "spl_token_program"
+        },
+        {
+          "name": "system_program",
+          "address": "11111111111111111111111111111111"
+        },
+        {
+          "name": "sysvar_instructions"
+        }
+      ],
+      "args": []
+    },
+    {
+      "name": "opt_out",
+      "docs": [
+        "User opt-out: unlock (after that they can revoke delegate + transfer freely)"
+      ],
+      "discriminator": [
+        155,
+        214,
+        195,
+        27,
+        225,
+        33,
+        157,
+        215
+      ],
+      "accounts": [
+        {
+          "name": "config"
+        },
+        {
+          "name": "owner",
+          "writable": true,
+          "signer": true
+        },
+        {
+          "name": "pin_hash_account",
+          "optional": true,
+          "pda": {
+            "seeds": [
+              {
+                "kind": "const",
+                "value": [
+                  112,
+                  105,
+                  110
+                ]
+              },
+              {
+                "kind": "account",
+                "path": "owner"
+              },
+              {
+                "kind": "account",
+                "path": "mint"
+              }
+            ]
+          }
+        },
+        {
+          "name": "mint"
+        },
+        {
+          "name": "token",
+          "writable": true
+        },
+        {
+          "name": "metadata",
+          "writable": true
+        },
+        {
+          "name": "master_edition"
+        },
+        {
+          "name": "token_record",
+          "writable": true
+        },
+        {
+          "name": "delegate_record",
+          "writable": true
+        },
+        {
+          "name": "delegate_pda",
+          "pda": {
+            "seeds": [
+              {
+                "kind": "const",
+                "value": [
+                  100,
+                  101,
+                  108,
+                  101,
+                  103,
+                  97,
+                  116,
+                  101
+                ]
+              },
+              {
+                "kind": "account",
+                "path": "mint"
+              }
+            ]
+          }
+        },
+        {
+          "name": "token_metadata_program"
+        },
+        {
+          "name": "spl_token_program"
+        },
+        {
+          "name": "system_program",
+          "address": "11111111111111111111111111111111"
+        },
+        {
+          "name": "sysvar_instructions"
+        }
+      ],
+      "args": [
+        {
+          "name": "submitted_pin_hash",
+          "type": {
+            "option": {
+              "array": [
+                "u8",
+                32
+              ]
+            }
+          }
+        }
+      ]
+    },
+    {
+      "name": "set_pin",
+      "docs": [
+        "User sets their PIN hash on-chain (per-NFT)",
+        "The PIN is hashed client-side (SHA-256) before being sent"
+      ],
+      "discriminator": [
+        107,
+        152,
+        129,
+        131,
+        112,
+        122,
+        214,
+        195
+      ],
+      "accounts": [
+        {
+          "name": "owner",
+          "writable": true,
+          "signer": true
+        },
+        {
+          "name": "mint"
+        },
+        {
+          "name": "pin_hash",
+          "writable": true,
+          "pda": {
+            "seeds": [
+              {
+                "kind": "const",
+                "value": [
+                  112,
+                  105,
+                  110
+                ]
+              },
+              {
+                "kind": "account",
+                "path": "owner"
+              },
+              {
+                "kind": "account",
+                "path": "mint"
+              }
+            ]
+          }
+        },
+        {
+          "name": "system_program",
+          "address": "11111111111111111111111111111111"
+        }
+      ],
+      "args": [
+        {
+          "name": "pin_hash",
+          "type": {
+            "array": [
+              "u8",
+              32
+            ]
+          }
+        }
+      ]
+    },
+    {
+      "name": "transfer_with_permit",
+      "docs": [
+        "Transfer with backend-issued permit (PIN -> permit)",
+        "Flow: verify PIN hash -> verify permit via ed25519 instruction -> unlock -> transfer -> lock"
+      ],
+      "discriminator": [
+        28,
+        97,
+        111,
+        132,
+        85,
+        49,
+        126,
+        41
+      ],
+      "accounts": [
+        {
+          "name": "config"
+        },
+        {
+          "name": "owner",
+          "writable": true,
+          "signer": true
+        },
+        {
+          "name": "mint"
+        },
+        {
+          "name": "metadata",
+          "writable": true
+        },
+        {
+          "name": "master_edition"
+        },
+        {
+          "name": "from_token",
+          "writable": true
+        },
+        {
+          "name": "from_token_record",
+          "writable": true
+        },
+        {
+          "name": "to_owner"
+        },
+        {
+          "name": "to_token",
+          "writable": true
+        },
+        {
+          "name": "to_token_record",
+          "writable": true
+        },
+        {
+          "name": "delegate_pda",
+          "pda": {
+            "seeds": [
+              {
+                "kind": "const",
+                "value": [
+                  100,
+                  101,
+                  108,
+                  101,
+                  103,
+                  97,
+                  116,
+                  101
+                ]
+              },
+              {
+                "kind": "account",
+                "path": "mint"
+              }
+            ]
+          }
+        },
+        {
+          "name": "nonce",
+          "writable": true,
+          "pda": {
+            "seeds": [
+              {
+                "kind": "const",
+                "value": [
+                  110,
+                  111,
+                  110,
+                  99,
+                  101
+                ]
+              },
+              {
+                "kind": "account",
+                "path": "mint"
+              },
+              {
+                "kind": "account",
+                "path": "owner"
+              },
+              {
+                "kind": "arg",
+                "path": "permit.nonce"
+              }
+            ]
+          }
+        },
+        {
+          "name": "pin_hash_account",
+          "docs": [
+            "PIN hash account for on-chain verification (per-NFT)",
+            "Can be None for admin users (admin bypass)"
+          ],
+          "optional": true,
+          "pda": {
+            "seeds": [
+              {
+                "kind": "const",
+                "value": [
+                  112,
+                  105,
+                  110
+                ]
+              },
+              {
+                "kind": "account",
+                "path": "owner"
+              },
+              {
+                "kind": "account",
+                "path": "mint"
+              }
+            ]
+          }
+        },
+        {
+          "name": "token_metadata_program"
+        },
+        {
+          "name": "spl_token_program"
+        },
+        {
+          "name": "system_program",
+          "address": "11111111111111111111111111111111"
+        },
+        {
+          "name": "sysvar_instructions"
+        }
+      ],
+      "args": [
+        {
+          "name": "permit",
+          "type": {
+            "defined": {
+              "name": "Permit"
+            }
+          }
+        },
+        {
+          "name": "submitted_pin_hash",
+          "type": {
+            "option": {
+              "array": [
+                "u8",
+                32
+              ]
+            }
+          }
+        }
+      ]
+    },
+    {
+      "name": "update_metadata_delegated",
+      "docs": [
+        "Update metadata - delegated to NFT holder",
+        "Allows the current holder of an NFT to update its metadata",
+        "The program must be set as the update authority for the NFT"
+      ],
+      "discriminator": [
+        104,
+        46,
+        47,
+        113,
+        147,
+        155,
+        35,
+        128
+      ],
+      "accounts": [
+        {
+          "name": "holder",
+          "writable": true,
+          "signer": true
+        },
+        {
+          "name": "mint",
+          "docs": [
+            "The NFT mint"
+          ]
+        },
+        {
+          "name": "token_account",
+          "docs": [
+            "Holder's token account - proves ownership"
+          ],
+          "pda": {
+            "seeds": [
+              {
+                "kind": "account",
+                "path": "holder"
+              },
+              {
+                "kind": "const",
+                "value": [
+                  6,
+                  221,
+                  246,
+                  225,
+                  215,
+                  101,
+                  161,
+                  147,
+                  217,
+                  203,
+                  225,
+                  70,
+                  206,
+                  235,
+                  121,
+                  172,
+                  28,
+                  180,
+                  133,
+                  237,
+                  95,
+                  91,
+                  55,
+                  145,
+                  58,
+                  140,
+                  245,
+                  133,
+                  126,
+                  255,
+                  0,
+                  169
+                ]
+              },
+              {
+                "kind": "account",
+                "path": "mint"
+              }
+            ],
+            "program": {
+              "kind": "const",
+              "value": [
+                140,
+                151,
+                37,
+                143,
+                78,
+                36,
+                137,
+                241,
+                187,
+                61,
+                16,
+                41,
+                20,
+                142,
+                13,
+                131,
+                11,
+                90,
+                19,
+                153,
+                218,
+                255,
+                16,
+                132,
+                4,
+                142,
+                123,
+                216,
+                219,
+                233,
+                248,
+                89
+              ]
+            }
+          }
+        },
+        {
+          "name": "metadata",
+          "writable": true
+        },
+        {
+          "name": "metadata_delegate_pda",
+          "docs": [
+            "Metadata delegate PDA - this program's authority for metadata updates"
+          ],
+          "pda": {
+            "seeds": [
+              {
+                "kind": "const",
+                "value": [
+                  109,
+                  101,
+                  116,
+                  97,
+                  100,
+                  97,
+                  116,
+                  97,
+                  95,
+                  100,
+                  101,
+                  108,
+                  101,
+                  103,
+                  97,
+                  116,
+                  101
+                ]
+              },
+              {
+                "kind": "account",
+                "path": "mint"
+              }
+            ]
+          }
+        },
+        {
+          "name": "token_metadata_program"
+        },
+        {
+          "name": "sysvar_instructions",
+          "address": "Sysvar1nstructions1111111111111111111111111"
+        },
+        {
+          "name": "system_program",
+          "address": "11111111111111111111111111111111"
+        }
+      ],
+      "args": [
+        {
+          "name": "name",
+          "type": "string"
+        },
+        {
+          "name": "symbol",
+          "type": "string"
+        },
+        {
+          "name": "uri",
+          "type": "string"
+        },
+        {
+          "name": "creators_data",
+          "type": {
+            "vec": {
+              "defined": {
+                "name": "CreatorInput"
+              }
+            }
+          }
+        }
+      ]
+    }
+  ],
+  "accounts": [
+    {
+      "name": "Config",
+      "discriminator": [
+        155,
+        12,
+        170,
+        224,
+        30,
+        250,
+        204,
+        130
+      ]
+    },
+    {
+      "name": "Nonce",
+      "discriminator": [
+        143,
+        197,
+        147,
+        95,
+        106,
+        165,
+        50,
+        43
+      ]
+    },
+    {
+      "name": "PinHash",
+      "discriminator": [
+        155,
+        91,
+        174,
+        192,
+        233,
+        95,
+        55,
+        221
+      ]
+    }
+  ],
+  "errors": [
+    {
+      "code": 6000,
+      "name": "BadPermit",
+      "msg": "Bad permit"
+    },
+    {
+      "code": 6001,
+      "name": "PermitExpired",
+      "msg": "Permit expired"
+    },
+    {
+      "code": 6002,
+      "name": "NonceUsed",
+      "msg": "Nonce already used"
+    },
+    {
+      "code": 6003,
+      "name": "BadEd25519Ix",
+      "msg": "Missing or invalid ed25519 verify instruction"
+    },
+    {
+      "code": 6004,
+      "name": "PinNotSet",
+      "msg": "PIN not set - user must set PIN first"
+    },
+    {
+      "code": 6005,
+      "name": "PinRequired",
+      "msg": "PIN required for non-admin users"
+    },
+    {
+      "code": 6006,
+      "name": "InvalidPin",
+      "msg": "Invalid PIN"
+    },
+    {
+      "code": 6007,
+      "name": "NotOwner",
+      "msg": "Caller does not own this NFT"
+    },
+    {
+      "code": 6008,
+      "name": "UnauthorizedCaller",
+      "msg": "Unauthorized caller - not the authorized auction house"
+    }
+  ],
+  "types": [
+    {
+      "name": "Config",
+      "type": {
+        "kind": "struct",
+        "fields": [
+          {
+            "name": "admin",
+            "type": "pubkey"
+          },
+          {
+            "name": "backend_signer",
+            "type": "pubkey"
+          }
+        ]
+      }
+    },
+    {
+      "name": "CreatorInput",
+      "docs": [
+        "Input struct for creator data passed from client"
+      ],
+      "type": {
+        "kind": "struct",
+        "fields": [
+          {
+            "name": "address",
+            "type": "pubkey"
+          },
+          {
+            "name": "verified",
+            "type": "bool"
+          },
+          {
+            "name": "share",
+            "type": "u8"
+          }
+        ]
+      }
+    },
+    {
+      "name": "Nonce",
+      "type": {
+        "kind": "struct",
+        "fields": [
+          {
+            "name": "used",
+            "type": "bool"
+          }
+        ]
+      }
+    },
+    {
+      "name": "Permit",
+      "type": {
+        "kind": "struct",
+        "fields": [
+          {
+            "name": "mint",
+            "type": "pubkey"
+          },
+          {
+            "name": "from_owner",
+            "type": "pubkey"
+          },
+          {
+            "name": "to",
+            "type": "pubkey"
+          },
+          {
+            "name": "nonce",
+            "type": "pubkey"
+          },
+          {
+            "name": "expiry_ts",
+            "type": "i64"
+          },
+          {
+            "name": "signature",
+            "type": {
+              "array": [
+                "u8",
+                64
+              ]
+            }
+          }
+        ]
+      }
+    },
+    {
+      "name": "PinHash",
+      "docs": [
+        "Stores the SHA-256 hash of a user's PIN for on-chain verification (per-NFT)"
+      ],
+      "type": {
+        "kind": "struct",
+        "fields": [
+          {
+            "name": "owner",
+            "type": "pubkey"
+          },
+          {
+            "name": "mint",
+            "type": "pubkey"
+          },
+          {
+            "name": "pin_hash",
+            "type": {
+              "array": [
+                "u8",
+                32
+              ]
+            }
+          }
+        ]
+      }
+    }
+  ]
+}

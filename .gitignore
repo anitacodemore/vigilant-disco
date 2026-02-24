@@ -4,6 +4,7 @@ node_modules/
 # Build artifacts
 pnft_gate/target/
 dist/
+.next/
 
 # IDE
 .vscode/
