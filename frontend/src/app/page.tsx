@@ -9,7 +9,7 @@ export default function Home() {
   const { connected, publicKey } = useWallet();
 
   return (
-    <div className="max-w-7xl mx-auto px-6 py-12">
+    <div className="max-w-7xl mx-auto px-6 py-6">
       {!connected ? (
         <div className="flex flex-col items-center justify-center min-h-[60vh] text-center space-y-8 animate-in fade-in duration-700">
           <div className="space-y-4 max-w-2xl">
@@ -25,7 +25,7 @@ export default function Home() {
           </div>
         </div>
       ) : (
-        <div className="space-y-8 animate-in slide-in-from-bottom-4 duration-500">
+        <div className="space-y-6 animate-in slide-in-from-bottom-4 duration-500">
           <div className="glass-panel rounded-2xl p-8 flex items-center justify-between">
             <div>
               <h2 className="text-2xl font-bold bg-clip-text text-transparent bg-gradient-to-r from-white to-white/70">
@@ -46,6 +46,14 @@ export default function Home() {
               <p className="text-white/50 text-sm mt-2 mb-4">Mint new Programmable NFTs directly from the Candy Machine.</p>
               <Link href="/mint" className="block text-center w-full py-2 px-4 rounded-xl bg-white/5 hover:bg-white/10 border border-white/10 transition-colors text-sm font-medium">
                 Go to Mint
+              </Link>
+            </div>
+
+            <div className="glass-panel rounded-2xl p-6 hover:shadow-[0_0_20px_rgba(245,158,11,0.15)] transition-shadow">
+              <h3 className="text-lg font-semibold text-white">Authority Control</h3>
+              <p className="text-white/50 text-sm mt-2 mb-4">Transfer update authority to the program PDA for holder metadata updates.</p>
+              <Link href="/authority" className="block text-center w-full py-2 px-4 rounded-xl bg-white/5 hover:bg-white/10 border border-white/10 transition-colors text-sm font-medium">
+                Go to Authority
               </Link>
             </div>
             
