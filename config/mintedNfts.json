@@ -1,51 +1,23 @@
 [
   {
     "id": 1,
-    "name": "jennylivdemo",
-    "mint": "Fnwn2YMgFn6spxvF52RA8rwsyJCBSD3uxvjoAbeMYuxd",
-    "uri": "https://gateway.irys.xyz/9v8BdEmGN1VvXaUSzKhTf61ufYKLNP93UiQje5DRQQZF",
+    "name": "#12",
+    "mint": "AQRnvVw8faEuMjTkhBSyrGv1sEKfXTvtGbWC6DQrgpsz",
+    "uri": "https://gateway.irys.xyz/3LSia1XCMTHEAK3a2Pf7FJm5xtqkpymmNKiibMF5kzWH",
     "owner": "ARpM97vaSVGx1LmrzhJpDLcpzxub2HVJLnJcPtkHxhSW"
   },
   {
     "id": 2,
-    "name": "#25",
-    "mint": "ERXdcmtgURjLcnEuXkeePwQKnuBjUNo61C4pCQtLbymV",
-    "uri": "https://gateway.irys.xyz/5ecNUzU9e2ZwhH8nJK4sf7UkDEmTRfQADJwVbno6pMBA",
-    "owner": "FKBjjvjx8aamvrqoTRmXFUVaARxWk2MUpKs3y7iB1PY8"
-  },
-  {
-    "id": 3,
-    "name": "#5",
-    "mint": "DUoKu2pLSzfmpKPxKLmdwoYrPAxkVwQxaeTLCQFeo66C",
-    "uri": "https://gateway.irys.xyz/BAa7dVtS9t5pvuGSsfEfw4YtWe7XVfZATmVk7XG7Lm2g",
-    "owner": "BUjRHo8JagUoujv8RFaPigd721G3GPTBgJidAmL2hNJg"
-  },
-  {
-    "id": 4,
-    "name": "#19",
-    "mint": "CNADEH7ucKgZXA6CJEmDH81YfW65EhBSUu3cqew9qpSL",
-    "uri": "https://gateway.irys.xyz/Aq17JjBd7N9HXEXfq3Z4tj9cpmeGDT6YHzLdDQ4ENtK1",
-    "owner": "BUjRHo8JagUoujv8RFaPigd721G3GPTBgJidAmL2hNJg"
-  },
-  {
-    "id": 5,
-    "name": "#10",
-    "mint": "AY7nP3fTCKBeEFp8NVda2QNSn3VBd4ZFvuRw9txkixFF",
-    "uri": "https://gateway.irys.xyz/4s39jnakyDGUgJbQPfJ4k59B1mkktKJkxhaeeQ3JyJou",
+    "name": "#4",
+    "mint": "7AK4QLeZVvYL6J9UcrHCL8N3rygqCX7fyAXXDmDwBZt5",
+    "uri": "https://gateway.irys.xyz/5EresLiSZ8JrFHiS7LDJ819k7ikQzYdiC1VNRFfED8eD",
     "owner": "DvjZEgZbEXBC6bZGHaj5Z49BnfFoNN6iQmMuG1KtYQXT"
   },
   {
-    "id": 6,
-    "name": "rilsotestagain",
-    "mint": "4AcJSuLHWkB6mQUkxgebhm8DE1fpHbXnj9EZ5BB4hpqS",
-    "uri": "https://gateway.irys.xyz/waRpgpq6HxEx9UKrSGcUrdkN21qrZXf8sGmMhr96o8R",
-    "owner": "FKBjjvjx8aamvrqoTRmXFUVaARxWk2MUpKs3y7iB1PY8"
-  },
-  {
-    "id": 7,
-    "name": "#15",
-    "mint": "3fB5cDbupDmKktAKhShV2Ndb7pCKd8XVyxhd5VuQCp22",
-    "uri": "https://gateway.irys.xyz/EgofFTRbnkSRdEXz2eRY29C4SQ2REoCXube9q4VzMr8x",
+    "id": 3,
+    "name": "#18",
+    "mint": "da8EZAWBpswKvqoo44y8m2V2Pshi2N8HqgDVxSwk8Sd",
+    "uri": "https://gateway.irys.xyz/9HHitYs6uDu3ExbVJ3on1VjEac2oYCpkXWFWZYb5WZef",
     "owner": "ARpM97vaSVGx1LmrzhJpDLcpzxub2HVJLnJcPtkHxhSW"
   }
 ]

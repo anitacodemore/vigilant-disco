@@ -141,7 +141,10 @@
                   110,
                   102,
                   105,
-                  103
+                  103,
+                  95,
+                  118,
+                  50
                 ]
               }
             ]
@@ -365,6 +368,169 @@
               ]
             }
           }
+        }
+      ]
+    },
+    {
+      "name": "release_name",
+      "docs": [
+        "Release a previously claimed name so it can be reused by another NFT.",
+        "Call this after renaming an NFT to free the old name."
+      ],
+      "discriminator": [
+        3,
+        68,
+        17,
+        217,
+        57,
+        53,
+        123,
+        164
+      ],
+      "accounts": [
+        {
+          "name": "holder",
+          "writable": true,
+          "signer": true
+        },
+        {
+          "name": "mint",
+          "docs": [
+            "The NFT mint"
+          ]
+        },
+        {
+          "name": "token_account",
+          "docs": [
+            "Holder's token account - proves ownership"
+          ],
+          "pda": {
+            "seeds": [
+              {
+                "kind": "account",
+                "path": "holder"
+              },
+              {
+                "kind": "const",
+                "value": [
+                  6,
+                  221,
+                  246,
+                  225,
+                  215,
+                  101,
+                  161,
+                  147,
+                  217,
+                  203,
+                  225,
+                  70,
+                  206,
+                  235,
+                  121,
+                  172,
+                  28,
+                  180,
+                  133,
+                  237,
+                  95,
+                  91,
+                  55,
+                  145,
+                  58,
+                  140,
+                  245,
+                  133,
+                  126,
+                  255,
+                  0,
+                  169
+                ]
+              },
+              {
+                "kind": "account",
+                "path": "mint"
+              }
+            ],
+            "program": {
+              "kind": "const",
+              "value": [
+                140,
+                151,
+                37,
+                143,
+                78,
+                36,
+                137,
+                241,
+                187,
+                61,
+                16,
+                41,
+                20,
+                142,
+                13,
+                131,
+                11,
+                90,
+                19,
+                153,
+                218,
+                255,
+                16,
+                132,
+                4,
+                142,
+                123,
+                216,
+                219,
+                233,
+                248,
+                89
+              ]
+            }
+          }
+        },
+        {
+          "name": "name_record",
+          "docs": [
+            "The name record to release — closed and rent returned to holder"
+          ],
+          "writable": true,
+          "pda": {
+            "seeds": [
+              {
+                "kind": "const",
+                "value": [
+                  110,
+                  97,
+                  109,
+                  101,
+                  95,
+                  114,
+                  101,
+                  99,
+                  111,
+                  114,
+                  100
+                ]
+              },
+              {
+                "kind": "arg",
+                "path": "name"
+              }
+            ]
+          }
+        },
+        {
+          "name": "system_program",
+          "address": "11111111111111111111111111111111"
+        }
+      ],
+      "args": [
+        {
+          "name": "_name",
+          "type": "string"
         }
       ]
     },
@@ -768,6 +934,39 @@
           }
         },
         {
+          "name": "name_record",
+          "docs": [
+            "Name reservation PDA — enforces name uniqueness across all NFTs.",
+            "Seeded by the name bytes so each unique name maps to exactly one PDA.",
+            "Client must normalize the name (lowercase, trim) before deriving."
+          ],
+          "writable": true,
+          "pda": {
+            "seeds": [
+              {
+                "kind": "const",
+                "value": [
+                  110,
+                  97,
+                  109,
+                  101,
+                  95,
+                  114,
+                  101,
+                  99,
+                  111,
+                  114,
+                  100
+                ]
+              },
+              {
+                "kind": "arg",
+                "path": "name"
+              }
+            ]
+          }
+        },
+        {
           "name": "token_metadata_program"
         },
         {
@@ -817,6 +1016,19 @@
         250,
         204,
         130
+      ]
+    },
+    {
+      "name": "NameRecord",
+      "discriminator": [
+        254,
+        22,
+        17,
+        161,
+        229,
+        49,
+        238,
+        105
       ]
     },
     {
@@ -886,6 +1098,16 @@
       "code": 6007,
       "name": "NotOwner",
       "msg": "Caller does not own this NFT"
+    },
+    {
+      "code": 6008,
+      "name": "UnauthorizedCaller",
+      "msg": "Unauthorized caller - not the authorized auction house"
+    },
+    {
+      "code": 6009,
+      "name": "NameTaken",
+      "msg": "Name is already taken by another NFT"
     }
   ],
   "types": [
@@ -924,6 +1146,21 @@
           {
             "name": "share",
             "type": "u8"
+          }
+        ]
+      }
+    },
+    {
+      "name": "NameRecord",
+      "docs": [
+        "Stores which NFT mint has claimed a given name (enforces uniqueness)"
+      ],
+      "type": {
+        "kind": "struct",
+        "fields": [
+          {
+            "name": "mint",
+            "type": "pubkey"
           }
         ]
       }

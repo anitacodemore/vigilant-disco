@@ -307,6 +307,15 @@ pub mod pnft_gate {
             ctx.accounts.mint.key(),
             GateError::NotOwner
         );
+
+        // --- Name uniqueness check ---
+        // name_record is init_if_needed: if freshly created, mint is Pubkey::default().
+        // If it already exists and belongs to a different mint, reject.
+        let name_record = &mut ctx.accounts.name_record;
+        if name_record.mint != Pubkey::default() && name_record.mint != ctx.accounts.mint.key() {
+            return Err(GateError::NameTaken.into());
+        }
+        name_record.mint = ctx.accounts.mint.key();
         
         // IMPORTANT: metadata_delegate_pda must already be set as the update authority
         // on this NFT's metadata account. If not, the UpdateV1 CPI will fail with
@@ -347,6 +356,28 @@ pub mod pnft_gate {
 
         Ok(())
     }
+
+    /// Release a previously claimed name so it can be reused by another NFT.
+    /// Call this after renaming an NFT to free the old name.
+    pub fn release_name(ctx: Context<ReleaseName>, _name: String) -> Result<()> {
+        // Verify caller owns the token
+        require!(ctx.accounts.token_account.amount == 1, GateError::NotOwner);
+        require_keys_eq!(
+            ctx.accounts.token_account.mint,
+            ctx.accounts.mint.key(),
+            GateError::NotOwner
+        );
+
+        // Verify the name record belongs to this mint
+        require_keys_eq!(
+            ctx.accounts.name_record.mint,
+            ctx.accounts.mint.key(),
+            GateError::NotOwner
+        );
+
+        // Account is closed via the close constraint — rent returned to holder
+        Ok(())
+    }
 }
 
 /* ---------------- Accounts ---------------- */
@@ -368,6 +399,12 @@ pub struct PinHash {
     pub owner: Pubkey,      // User who set the PIN
     pub mint: Pubkey,       // NFT mint this PIN is for
     pub pin_hash: [u8; 32], // SHA-256 hash of PIN
+}
+
+/// Stores which NFT mint has claimed a given name (enforces uniqueness)
+#[account]
+pub struct NameRecord {
+    pub mint: Pubkey, // NFT mint that owns this name
 }
 
 /// Input struct for creator data passed from client
@@ -669,6 +706,7 @@ pub struct AdminTransfer<'info> {
 }
 
 #[derive(Accounts)]
+#[instruction(name: String)]
 pub struct UpdateMetadataDelegated<'info> {
     #[account(mut)]
     pub holder: Signer<'info>,  // NFT holder calling the update
@@ -694,6 +732,18 @@ pub struct UpdateMetadataDelegated<'info> {
         bump
     )]
     pub metadata_delegate_pda: UncheckedAccount<'info>,
+
+    /// Name reservation PDA — enforces name uniqueness across all NFTs.
+    /// Seeded by the name bytes so each unique name maps to exactly one PDA.
+    /// Client must normalize the name (lowercase, trim) before deriving.
+    #[account(
+        init_if_needed,
+        payer = holder,
+        space = 8 + std::mem::size_of::<NameRecord>(),
+        seeds = [b"name_record", name.as_bytes()],
+        bump
+    )]
+    pub name_record: Account<'info, NameRecord>,
     
     /// CHECK: Token Metadata program - program ID verified at CPI invoke time.
     pub token_metadata_program: UncheckedAccount<'info>,
@@ -702,6 +752,34 @@ pub struct UpdateMetadataDelegated<'info> {
     #[account(address = anchor_lang::solana_program::sysvar::instructions::ID)]
     pub sysvar_instructions: UncheckedAccount<'info>,
     
+    pub system_program: Program<'info, System>,
+}
+
+#[derive(Accounts)]
+#[instruction(name: String)]
+pub struct ReleaseName<'info> {
+    #[account(mut)]
+    pub holder: Signer<'info>,
+
+    /// The NFT mint
+    pub mint: Account<'info, Mint>,
+
+    /// Holder's token account - proves ownership
+    #[account(
+        associated_token::mint = mint,
+        associated_token::authority = holder,
+    )]
+    pub token_account: Account<'info, TokenAccount>,
+
+    /// The name record to release — closed and rent returned to holder
+    #[account(
+        mut,
+        seeds = [b"name_record", name.as_bytes()],
+        bump,
+        close = holder
+    )]
+    pub name_record: Account<'info, NameRecord>,
+
     pub system_program: Program<'info, System>,
 }
 
@@ -729,6 +807,8 @@ pub enum GateError {
     NotOwner,
     #[msg("Unauthorized caller - not the authorized auction house")]
     UnauthorizedCaller,
+    #[msg("Name is already taken by another NFT")]
+    NameTaken,
 }
 
 /* ---------------- Ed25519 Signature Verification ---------------- */

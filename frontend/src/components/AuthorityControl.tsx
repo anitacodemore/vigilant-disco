@@ -168,7 +168,7 @@ export function AuthorityControl() {
       const program = getProgram(connection, wallet as any);
 
       // Derive all required PDAs
-      const [configPda] = PublicKey.findProgramAddressSync([Buffer.from("config")], PROGRAM_ID);
+      const [configPda] = PublicKey.findProgramAddressSync([Buffer.from("config_v2")], PROGRAM_ID);
 
       const [metadataPda] = PublicKey.findProgramAddressSync(
         [Buffer.from("metadata"), TOKEN_METADATA_PROGRAM_ID.toBuffer(), mintPubkey.toBuffer()],

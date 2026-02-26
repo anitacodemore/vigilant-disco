@@ -158,8 +158,15 @@ async function main() {
         share: c.share,
       }));
 
+      const newName = name || currentMetadata.name;
+      const normalizedName = newName.toLowerCase().trim();
+      const [nameRecordPda] = PublicKey.findProgramAddressSync(
+        [Buffer.from("name_record"), Buffer.from(normalizedName)],
+        PROGRAM_ID
+      );
+
       const txSignature = await program.methods.updateMetadataDelegated!(
-        name || currentMetadata.name,
+        newName,
         symbol || currentMetadata.symbol,
         uri || currentMetadata.uri,
         creatorsData
@@ -170,6 +177,7 @@ async function main() {
           tokenAccount: tokenAccount,
           metadata: metadataPda,
           metadataDelegatePda: metadataDelegatePda,
+          nameRecord: nameRecordPda,
           tokenMetadataProgram: TOKEN_METADATA_PROGRAM_ID,
           sysvarInstructions: new PublicKey("Sysvar1nstructions1111111111111111111111111"),
           systemProgram: SystemProgram.programId,

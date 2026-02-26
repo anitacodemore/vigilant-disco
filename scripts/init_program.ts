@@ -33,7 +33,7 @@ async function main() {
   const program = new Program(idl as any, provider);
 
   const [configPda] = PublicKey.findProgramAddressSync(
-    [Buffer.from("config")],
+    [Buffer.from("config_v2")],
     PROGRAM_ID
   );
 

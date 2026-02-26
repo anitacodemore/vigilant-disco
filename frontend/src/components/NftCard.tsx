@@ -106,7 +106,7 @@ export function NftCard({ nft, onActionComplete }: { nft: any; onActionComplete:
     const program = getProgram(connection, wallet as any);
     const tokenAccount = getAssociatedTokenAddressSync(mintPubkey, walletPublicKey);
 
-    const [configPda] = PublicKey.findProgramAddressSync([Buffer.from("config")], PROGRAM_ID);
+    const [configPda] = PublicKey.findProgramAddressSync([Buffer.from("config_v2")], PROGRAM_ID);
     const [metadataPda] = PublicKey.findProgramAddressSync(
       [Buffer.from("metadata"), TOKEN_METADATA_PROGRAM_ID.toBuffer(), mintPubkey.toBuffer()],
       TOKEN_METADATA_PROGRAM_ID
@@ -198,6 +198,13 @@ export function NftCard({ nft, onActionComplete }: { nft: any; onActionComplete:
         share: c.share,
       }));
 
+      // Derive name record PDA for uniqueness check
+      const normalizedName = newName.toLowerCase().trim();
+      const [nameRecordPda] = PublicKey.findProgramAddressSync(
+        [Buffer.from("name_record"), Buffer.from(normalizedName)],
+        PROGRAM_ID
+      );
+
       const tx = await program.methods
         .updateMetadataDelegated(newName, currentMetadata.symbol, newUri, creatorsData)
         .accounts({
@@ -206,6 +213,7 @@ export function NftCard({ nft, onActionComplete }: { nft: any; onActionComplete:
           tokenAccount: tokenAccount,
           metadata: metadataPda,
           metadataDelegatePda: metadataDelegatePda,
+          nameRecord: nameRecordPda,
           tokenMetadataProgram: TOKEN_METADATA_PROGRAM_ID,
           sysvarInstructions: new PublicKey("Sysvar1nstructions1111111111111111111111111"),
           systemProgram: SystemProgram.programId,
