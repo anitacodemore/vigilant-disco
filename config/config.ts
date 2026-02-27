@@ -32,8 +32,8 @@ export const WALLET = Keypair.fromSecretKey(new Uint8Array(secret));
 export const COLLECTION_METADATA_URI = (cache.uploadedUris as Record<string, string>)['collection.json'] || '';
 export const COLLECTION_NFT_MINT = collectionConfig.collectionNftMint;
 export const CANDY_MACHINE_ID = collectionConfig.candyMachineId;
-export const PNFT_GATE_PROGRAM_ID = process.env.PNFT_GATE_PROGRAM_ID || 'DDXcErd2sKwQtRYtyYYnzPWpYQwEqsTVQnWxGLVVwam8';
-export const AUCTIONHOUSE_PROGRAM_ID = process.env.AUCTIONHOUSE_PROGRAM_ID || 'ARrGiFxi6EcsLsTBVXxw1D5evXcjyWf2Zy7BezvJE1ct';
+export const PNFT_GATE_PROGRAM_ID = process.env.PNFT_GATE_PROGRAM_ID || 'HEK7HXdzZZ2rfq7nLfp5vz8mrkmAfdR7ci7bQx1xJTS';
+export const AUCTIONHOUSE_PROGRAM_ID = process.env.AUCTIONHOUSE_PROGRAM_ID || '7gBfT9S3pXUPv6xw4BzZHWD7dsUJYDDtkWDGAdteJovt';
 
 // Helper to update collectionconfig.json (called by create scripts)
 export function updateCollectionConfig(key: 'collectionNftMint' | 'candyMachineId', value: string): void {

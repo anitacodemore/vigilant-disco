@@ -6,8 +6,8 @@ resolution = true
 skip-lint = false
 
 [programs.devnet]
-pnft_gate = "DDXcErd2sKwQtRYtyYYnzPWpYQwEqsTVQnWxGLVVwam8"
-auctionhouse = "ARrGiFxi6EcsLsTBVXxw1D5evXcjyWf2Zy7BezvJE1ct"
+auctionhouse = "7gBfT9S3pXUPv6xw4BzZHWD7dsUJYDDtkWDGAdteJovt"
+pnft_gate = "HEK7HXdzZZ2rfq7nLfp5vz8mrkmAfdR7ci7bQx1xJTS"
 
 [registry]
 url = "https://api.apr.dev"

@@ -7,7 +7,7 @@ use mpl_token_metadata::instructions::{
     TransferV1CpiBuilder,
 };
 
-declare_id!("ARrGiFxi6EcsLsTBVXxw1D5evXcjyWf2Zy7BezvJE1ct");
+declare_id!("7gBfT9S3pXUPv6xw4BzZHWD7dsUJYDDtkWDGAdteJovt");
 
 #[program]
 pub mod auctionhouse {
