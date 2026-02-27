@@ -1,3 +1,4 @@
+import { SOLANA_RPC } from "../../config/config.js";
 import { Keypair, PublicKey } from "@solana/web3.js";
 import * as fs from "fs";
 import * as path from "path";
@@ -19,13 +20,13 @@ async function main() {
   const fromKeyStr = JSON.parse(fs.readFileSync(fromKeyPath, "utf-8"));
   const fromKeypair = Keypair.fromSecretKey(new Uint8Array(fromKeyStr));
 
-  const toKeyPath = path.resolve(__dirname, "../../walletlist/newwallet2.json");
+  const toKeyPath = path.resolve(__dirname, "../../wallets/test-wallet-2.json");
   const toKeyStr = JSON.parse(fs.readFileSync(toKeyPath, "utf-8"));
   const toKeypair = Keypair.fromSecretKey(bs58.decode(toKeyStr));
 
   console.log(`Transferring NFT to ${toKeypair.publicKey.toBase58()}...`);
   
-  const umi = createUmi("https://api.devnet.solana.com").use(mplTokenMetadata());
+  const umi = createUmi(SOLANA_RPC).use(mplTokenMetadata());
   const umiKeypair = fromWeb3JsKeypair(fromKeypair);
   umi.use(keypairIdentity(createSignerFromKeypair(umi, umiKeypair)));
 
@@ -38,9 +39,9 @@ async function main() {
       tokenStandard: 4, // ProgrammableNonFungible
     }).sendAndConfirm(umi);
 
-    console.log(`✅ TRANSFER SUCCESSFUL! Signature: ${bs58.encode(tx.signature)}`);
+    console.log(` TRANSFER SUCCESSFUL! Signature: ${bs58.encode(tx.signature)}`);
   } catch (e: any) {
-    console.error(`❌ ERROR:`, e.message);
+    console.error(` ERROR:`, e.message);
   }
 }
 

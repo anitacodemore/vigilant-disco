@@ -21,16 +21,16 @@ function updateConfigTimestamps() {
         console.log(`Creator address updated`);
     }
     
-    // Calculate timestamps - all groups start now, end 5 hours later
+    // Calculate timestamps - all groups start now, end 10 days later
     const now = new Date();
     
     // Start 1 minute ago to ensure minting is live immediately
     const startTime = new Date(now);
     startTime.setMinutes(startTime.getMinutes() - 1);
     
-    // End 5 hours after start
+    // End 10 days after start
     const endTime = new Date(startTime);
-    endTime.setHours(endTime.getHours() + 5);
+    endTime.setDate(endTime.getDate() + 10);
     
     // Helper to format date as ISO string
     const formatDate = (date: Date) => date.toISOString();

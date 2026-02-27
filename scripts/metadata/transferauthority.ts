@@ -17,8 +17,8 @@ import { PublicKey } from "@solana/web3.js";
 const __filename = fileURLToPath(import.meta.url);
 const __dirname = dirname(__filename);
 
-const PROGRAM_ID = new PublicKey("DDXcErd2sKwQtRYtyYYnzPWpYQwEqsTVQnWxGLVVwam8");
-const RPC_URL = "https://api.devnet.solana.com";
+import { PNFT_GATE_PROGRAM_ID, SOLANA_RPC } from "../../config/config.js";
+const PROGRAM_ID = new PublicKey(PNFT_GATE_PROGRAM_ID);
 
 async function main() {
   const args = process.argv.slice(2);

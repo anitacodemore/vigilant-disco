@@ -1,8 +1,5 @@
 import { PublicKey, Connection } from "@solana/web3.js";
-import { RPC_ENDPOINT, METADATA_PROGRAM_ID } from "./constants";
-
-const HELIUS_RPC = "https://devnet.helius-rpc.com/?api-key=61cc8843-f691-419c-86a2-ca23d79b425b";
-const COLLECTION_MINT = "AboqEttcZadJZk98yZdbcing5DgXT3yN6oJn8HuqqHGZ";
+import { RPC_ENDPOINT, METADATA_PROGRAM_ID, HELIUS_RPC, COLLECTION_MINT_ADDRESS } from "./constants";
 const TOKEN_PROGRAM_ID = new PublicKey("TokenkegQfeZyiNwAJbNbGKPFXCWuBvf9Ss623VQ5DA");
 const ATA_PROGRAM_ID = new PublicKey("ATokenGPvbdGVxr1b2hvZbsiqW5xWH25efTNsLJA8knL");
 
@@ -35,7 +32,7 @@ export async function fetchOwnedNfts(walletAddress: string): Promise<OwnedNft[]>
         method: "searchAssets",
         params: {
           ownerAddress: walletAddress,
-          grouping: ["collection", COLLECTION_MINT],
+          grouping: ["collection", COLLECTION_MINT_ADDRESS],
           page: 1,
           limit: 1000,
         },

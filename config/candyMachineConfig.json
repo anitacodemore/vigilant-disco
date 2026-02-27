@@ -29,10 +29,10 @@
             "merkleRoot": "f77c36b99220adf1c1e0a83f23d61252f9358a8a07d3ec9f53d28575b3d43b58"
           },
           "startDate": {
-            "date": "2026-02-23T06:29:00Z"
+            "date": "2026-02-27T06:07:55.742Z"
           },
           "endDate": {
-            "date": "2026-03-01T06:29:00Z"
+            "date": "2026-03-09T06:07:55.742Z"
           },
           "solPayment": {
             "value": 0.05,
@@ -48,13 +48,13 @@
         "label": "wl",
         "guards": {
           "allowList": {
-            "merkleRoot": "720014730f84a409d7167d1d23dd6a19c66b4c5ed4f673adb066b35caaced219"
+            "merkleRoot": "e136f498f4de65ec1dff7e2bbc634394a937a6d162debbd9257516909817d33f"
           },
           "startDate": {
-            "date": "2026-02-22T04:21:35.263Z"
+            "date": "2026-02-27T06:07:55.742Z"
           },
           "endDate": {
-            "date": "2026-03-10T00:00:00.000Z"
+            "date": "2026-03-09T06:07:55.742Z"
           },
           "solPayment": {
             "value": 0.075,
@@ -73,10 +73,10 @@
             "merkleRoot": "a9d8aa70d32e48a07fc8b92851b8fb8b7352c4633808ec5b3b2ad1bf4555fc28"
           },
           "startDate": {
-            "date": "2026-02-22T04:21:35.263Z"
+            "date": "2026-02-27T06:07:55.742Z"
           },
           "endDate": {
-            "date": "2026-03-10T00:00:00.000Z"
+            "date": "2026-03-09T06:07:55.742Z"
           },
           "solPayment": {
             "value": 0.1,
@@ -92,10 +92,10 @@
         "label": "public",
         "guards": {
           "startDate": {
-            "date": "2026-02-22T04:21:35.263Z"
+            "date": "2026-02-27T06:07:55.742Z"
           },
           "endDate": {
-            "date": "2026-03-10T00:00:00.000Z"
+            "date": "2026-03-09T06:07:55.742Z"
           },
           "solPayment": {
             "value": 0.15,

@@ -3,6 +3,7 @@ node_modules/
 
 # Build artifacts
 pnft_gate/target/
+target/
 dist/
 .next/
 
@@ -12,12 +13,16 @@ dist/
 
 # OS
 .DS_Store
-Thumbs.db
+**/.DS_Store
 
-# Env
+# Env (contains API keys and secrets)
 .env
 .env.local
 
+# Keypairs and secrets
+config/guideSecret.json
+config/temp_receiver.json
+wallets/
+
 # Logs
 *.log
-

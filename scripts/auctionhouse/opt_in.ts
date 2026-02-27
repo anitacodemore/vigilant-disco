@@ -9,7 +9,8 @@ const __filename = fileURLToPath(import.meta.url);
 const __dirname = path.dirname(__filename);
 
 const METADATA_PROGRAM_ID = new PublicKey("metaqbxxUerdq28cj1RbAWkYQm3ybzjb6a8bt518x1s");
-const PNFT_GATE_PROGRAM_ID = new PublicKey("DDXcErd2sKwQtRYtyYYnzPWpYQwEqsTVQnWxGLVVwam8");
+import { PNFT_GATE_PROGRAM_ID as PNFT_GATE_ID_STR, SOLANA_RPC } from "../../config/config.js";
+const PNFT_GATE_PROGRAM_ID = new PublicKey(PNFT_GATE_ID_STR);
 
 // Load owner keypair (wallet that owns the NFT)
 const KEYPAIR_PATH = path.resolve(__dirname, "../../config/temp_receiver.json");
@@ -23,7 +24,7 @@ const pnftGateIdl = JSON.parse(fs.readFileSync(pnftGateIdlPath, "utf8"));
 const NFT_MINT = new PublicKey("CNADEH7ucKgZXA6CJEmDH81YfW65EhBSUu3cqew9qpSL");
 
 async function main() {
-  const connection = new Connection("https://api.devnet.solana.com", "confirmed");
+  const connection = new Connection(SOLANA_RPC, "confirmed");
   console.log(`Owner wallet: ${ownerKeypair.publicKey.toBase58()}`);
 
   const provider = new anchor.AnchorProvider(connection, new anchor.Wallet(ownerKeypair), {

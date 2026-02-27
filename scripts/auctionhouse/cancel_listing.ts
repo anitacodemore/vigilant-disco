@@ -15,7 +15,8 @@ const KEYPAIR_PATH = path.resolve(__dirname, "../../config/temp_receiver.json");
 const keypairFile = fs.readFileSync(KEYPAIR_PATH, "utf8");
 const sellerKeypair = Keypair.fromSecretKey(Buffer.from(JSON.parse(keypairFile)));
 
-const AUCTIONHOUSE_PROGRAM_ID = new PublicKey("ARrGiFxi6EcsLsTBVXxw1D5evXcjyWf2Zy7BezvJE1ct");
+import { AUCTIONHOUSE_PROGRAM_ID as AH_ID_STR, SOLANA_RPC as AH_RPC } from "../../config/config.js";
+const AUCTIONHOUSE_PROGRAM_ID = new PublicKey(AH_ID_STR);
 const auctionHouseIdlPath = path.resolve(__dirname, "../../pnft_gate/target/idl/auctionhouse.json");
 const auctionHouseIdl = JSON.parse(fs.readFileSync(auctionHouseIdlPath, "utf8"));
 
@@ -23,7 +24,7 @@ const auctionHouseIdl = JSON.parse(fs.readFileSync(auctionHouseIdlPath, "utf8"))
 const NFT_MINT = new PublicKey("AY7nP3fTCKBeEFp8NVda2QNSn3VBd4ZFvuRw9txkixFF");
 
 async function main() {
-  const connection = new Connection("https://api.devnet.solana.com", "confirmed");
+  const connection = new Connection(AH_RPC, "confirmed");
   console.log(`Using seller wallet: ${sellerKeypair.publicKey.toBase58()}`);
 
   const provider = new anchor.AnchorProvider(connection, new anchor.Wallet(sellerKeypair), {

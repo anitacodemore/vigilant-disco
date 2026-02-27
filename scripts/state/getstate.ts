@@ -1,3 +1,4 @@
+import { SOLANA_RPC } from "../../config/config.js";
 import { createUmi } from '@metaplex-foundation/umi-bundle-defaults';
 import { publicKey } from '@metaplex-foundation/umi';
 import { fetchTokenRecord, findTokenRecordPda, TokenState } from '@metaplex-foundation/mpl-token-metadata';
@@ -18,7 +19,7 @@ async function main() {
     process.exit(1);
   }
 
-  const connection = new Connection("https://api.devnet.solana.com", "confirmed");
+  const connection = new Connection(SOLANA_RPC, "confirmed");
   let mintPubkey: PublicKey;
 
   try {
@@ -49,7 +50,7 @@ async function main() {
     console.log(`Current Owner: ${ownerStr}`);
   }
 
-  const umi = createUmi("https://api.devnet.solana.com");
+  const umi = createUmi(SOLANA_RPC);
   const tokenRecordPda = findTokenRecordPda(umi, {
     mint: publicKey(mint),
     token: publicKey(tokenAccount.toBase58())

@@ -1,4 +1,4 @@
-const HELIUS_RPC = "https://devnet.helius-rpc.com/?api-key=61cc8843-f691-419c-86a2-ca23d79b425b";
+const HELIUS_RPC = process.env.NEXT_PUBLIC_HELIUS_RPC_URL || "https://api.devnet.solana.com";
 
 export async function getCollectionNfts(collectionMint: string) {
   try {

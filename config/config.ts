@@ -1,3 +1,4 @@
+import 'dotenv/config';
 import { Connection, Keypair } from "@solana/web3.js";
 import { Metaplex, keypairIdentity } from "@metaplex-foundation/js";
 import { readFileSync, writeFileSync } from "fs";
@@ -22,14 +23,17 @@ function loadCollectionConfig(): { collectionNftMint: string; candyMachineId: st
 
 const collectionConfig = loadCollectionConfig();
 
-export const QUICKNODE_RPC = 'https://devnet.helius-rpc.com/?api-key=61cc8843-f691-419c-86a2-ca23d79b425b';
+export const QUICKNODE_RPC = process.env.HELIUS_RPC_URL || 'https://api.devnet.solana.com';
+export const SOLANA_RPC = process.env.SOLANA_RPC_URL || 'https://api.devnet.solana.com';
 export const SOLANA_CONNECTION = new Connection(QUICKNODE_RPC, { commitment: 'finalized' });
 
 // Declare Variables
 export const WALLET = Keypair.fromSecretKey(new Uint8Array(secret));
-export const COLLECTION_METADATA_URI = cache.uploadedUris['collection.json'] || '';
+export const COLLECTION_METADATA_URI = (cache.uploadedUris as Record<string, string>)['collection.json'] || '';
 export const COLLECTION_NFT_MINT = collectionConfig.collectionNftMint;
 export const CANDY_MACHINE_ID = collectionConfig.candyMachineId;
+export const PNFT_GATE_PROGRAM_ID = process.env.PNFT_GATE_PROGRAM_ID || 'DDXcErd2sKwQtRYtyYYnzPWpYQwEqsTVQnWxGLVVwam8';
+export const AUCTIONHOUSE_PROGRAM_ID = process.env.AUCTIONHOUSE_PROGRAM_ID || 'ARrGiFxi6EcsLsTBVXxw1D5evXcjyWf2Zy7BezvJE1ct';
 
 // Helper to update collectionconfig.json (called by create scripts)
 export function updateCollectionConfig(key: 'collectionNftMint' | 'candyMachineId', value: string): void {
@@ -42,4 +46,3 @@ export function updateCollectionConfig(key: 'collectionNftMint' | 'candyMachineI
 // Establish Metaplex instance
 export const METAPLEX = Metaplex.make(SOLANA_CONNECTION)
     .use(keypairIdentity(WALLET));
-

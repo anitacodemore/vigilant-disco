@@ -88,7 +88,7 @@ export default function ListModal({ mint, name, image, isListed, onClose, onSucc
       } = await getProgramInfo();
 
       const priceLamports = new BN(Math.floor(parseFloat(price) * 1e9));
-
+      
       const txObj = await program.methods
         .listNft(priceLamports)
         .accounts({

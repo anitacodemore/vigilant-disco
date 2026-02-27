@@ -2,7 +2,7 @@
  * Query NFTs from Candy Machine
  * 
  * Lists all minted NFTs with their index and mint address
- * Usage: npx tsx scripts/getpnfts/nftgetter.ts --candymachineid [id]
+ * Usage: npx tsx scripts/getpnfts/nftgetter.ts --candymachineid  [id]
  */
 
 import { createUmi } from "@metaplex-foundation/umi-bundle-defaults";
@@ -21,12 +21,14 @@ import * as path from "path";
 import { fileURLToPath } from "url";
 import { dirname } from "path";
 
+import { QUICKNODE_RPC } from '../../config/config.js';
+
 // ESM compatibility
 const __filename = fileURLToPath(import.meta.url);
 const __dirname = dirname(__filename);
 
 // Config - Helius RPC with DAS support
-const RPC_URL = "https://devnet.helius-rpc.com/?api-key=61cc8843-f691-419c-86a2-ca23d79b425b";
+const RPC_URL = QUICKNODE_RPC;
 
 // Colors for console output
 const colors = {

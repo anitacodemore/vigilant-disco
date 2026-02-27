@@ -1,3 +1,4 @@
+import { SOLANA_RPC } from "../config/config.js";
 import { createUmi } from "@metaplex-foundation/umi-bundle-defaults";
 import { irysUploader } from "@metaplex-foundation/umi-uploader-irys";
 import { createGenericFile, createGenericFileFromJson } from "@metaplex-foundation/umi";
@@ -33,7 +34,7 @@ import secret from '../config/guideSecret.json' with { type: 'json' };
     console.log("Initializing UMI with Irys uploader for devnet...");
     
     // Create UMI instance first
-    const umi = createUmi("https://api.devnet.solana.com");
+    const umi = createUmi(SOLANA_RPC);
     
     // Convert web3.js keypair to UMI keypair and create signer
     const umiKeypair = fromWeb3JsKeypair(web3Keypair);
@@ -44,7 +45,7 @@ import secret from '../config/guideSecret.json' with { type: 'json' };
       .use(
         irysUploader({
           address: "https://devnet.irys.xyz",
-          providerUrl: "https://api.devnet.solana.com",
+          providerUrl: SOLANA_RPC,
           timeout: 60000,
         })
       );

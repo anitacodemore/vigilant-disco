@@ -25,6 +25,14 @@ pub mod pnft_gate {
         Ok(())
     }
 
+    /// Update the admin address (only callable by current admin)
+    pub fn update_admin(ctx: Context<UpdateAdmin>, new_admin: Pubkey) -> Result<()> {
+        let cfg = &mut ctx.accounts.config;
+        require_keys_eq!(ctx.accounts.admin.key(), cfg.admin, GateError::NotOwner);
+        cfg.admin = new_admin;
+        Ok(())
+    }
+
     /// User opts in: delegate locked transfer + lock the pNFT
     /// After this, the NFT cannot be transferred without going through this program
     pub fn opt_in(ctx: Context<OptIn>) -> Result<()> {
@@ -453,6 +461,18 @@ pub struct Initialize<'info> {
     )]
     pub config: Account<'info, Config>,
     pub system_program: Program<'info, System>,
+}
+
+#[derive(Accounts)]
+pub struct UpdateAdmin<'info> {
+    #[account(mut)]
+    pub admin: Signer<'info>,
+    #[account(
+        mut,
+        seeds = [b"config_v2"],
+        bump
+    )]
+    pub config: Account<'info, Config>,
 }
 
 

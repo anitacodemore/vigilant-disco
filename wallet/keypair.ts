@@ -9,12 +9,12 @@
  * 3. Write the Secret Key to a .json file. Format the key as an array of numbers. Use `fs` to export the array to a `.json` file.
  */
 
-import { Keypair, Connection } from "@solana/web3.js";
+import { Keypair } from "@solana/web3.js";
 import * as fs from 'node:fs';
+import { QUICKNODE_RPC, SOLANA_CONNECTION } from '../config/config.js';
 
 //STEP 1 - Connect to Solana Network
-const endpoint = 'https://devnet.helius-rpc.com/?api-key=61cc8843-f691-419c-86a2-ca23d79b425b'; //Replace with your RPC Endpoint
-const solanaConnection = new Connection(endpoint);
+const solanaConnection = SOLANA_CONNECTION;
 
 //STEP 2 - Generate a New Solana Wallet
 const keypair = Keypair.generate();

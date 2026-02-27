@@ -20,9 +20,9 @@ import bs58 from "bs58";
 const __filename = fileURLToPath(import.meta.url);
 const __dirname = dirname(__filename);
 
-const PROGRAM_ID = new PublicKey("DDXcErd2sKwQtRYtyYYnzPWpYQwEqsTVQnWxGLVVwam8");
+import { PNFT_GATE_PROGRAM_ID, SOLANA_RPC } from "../../config/config.js";
+const PROGRAM_ID = new PublicKey(PNFT_GATE_PROGRAM_ID);
 const TOKEN_METADATA_PROGRAM_ID = new PublicKey("metaqbxxUerdq28cj1RbAWkYQm3ybzjb6a8bt518x1s");
-const RPC_URL = "https://api.devnet.solana.com";
 
 // Calculate SHA-256 hash of the PIN
 function getPinHash(pin: string): number[] {
@@ -50,7 +50,7 @@ async function main() {
   }
 
   // --- Setup Network and Provider ---
-  const connection = new Connection(RPC_URL, "confirmed");
+  const connection = new Connection(SOLANA_RPC, "confirmed");
   
   // Load payer/owner keypair
   const keypairPath = customKeypairPath 

@@ -18,9 +18,9 @@ import { dirname } from "path";
 const __filename = fileURLToPath(import.meta.url);
 const __dirname = dirname(__filename);
 
-const PROGRAM_ID = new PublicKey("DDXcErd2sKwQtRYtyYYnzPWpYQwEqsTVQnWxGLVVwam8");
+import { PNFT_GATE_PROGRAM_ID, SOLANA_RPC } from "../../config/config.js";
+const PROGRAM_ID = new PublicKey(PNFT_GATE_PROGRAM_ID);
 const TOKEN_METADATA_PROGRAM_ID = new PublicKey("metaqbxxUerdq28cj1RbAWkYQm3ybzjb6a8bt518x1s");
-const RPC_URL = "https://api.devnet.solana.com";
 
 async function main() {
   const args = process.argv.slice(2);
@@ -44,7 +44,7 @@ async function main() {
   const fromOwnerPubkey = new PublicKey(currentOwnerPubkeyStr);
   const toOwnerPubkey = new PublicKey(destinationPubkeyStr);
 
-  const connection = new Connection(RPC_URL, "confirmed");
+  const connection = new Connection(SOLANA_RPC, "confirmed");
   
   // Load admin keypair
   const keypairPath = path.resolve(__dirname, "../../config/guideSecret.json");
