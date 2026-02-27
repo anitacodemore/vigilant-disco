@@ -2,6 +2,10 @@
 
 Solana pNFT toolkit for minting, PIN-based locking, metadata management, and a decentralized marketplace. Built with Metaplex Candy Machine v3, custom Anchor programs (`pnft_gate` and `auctionhouse`), and Next.js frontends.
 
+frontend url/ https://vigilant-disco-sepia.vercel.app/
+marketplace url/ https://vigilant-disco-1fhz.vercel.app/
+
+
 ## Architecture
 
 ```
